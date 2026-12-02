@@ -76,6 +76,38 @@ namespace Drowned.Tests
             Capture("especialistas.png");
         }
 
+        /// <summary>Painel de pesquisa aberto: cada tecnologia na própria linha (SCRUM-201).</summary>
+        [UnityTest]
+        public IEnumerator Print_do_painel_de_pesquisa()
+        {
+            var scene = SceneManager.CreateScene("ShotResearch");
+            SceneManager.SetActiveScene(scene);
+            yield return null;
+            new GameObject("DemoBootstrap").AddComponent<DemoBootstrap>();
+            for (int i = 0; i < 10; i++) yield return null;
+            var panel = Object.FindAnyObjectByType<ResearchPanelView>();
+            Assert.IsNotNull(panel, "sem ResearchPanelView");
+            panel.Open();
+            yield return new WaitForSecondsRealtime(0.5f); // layout e fade de cor dos botões
+            Capture("pesquisa.png");
+        }
+
+        /// <summary>Painel de especialistas aberto: os 4 em linhas separadas (SCRUM-201).</summary>
+        [UnityTest]
+        public IEnumerator Print_do_painel_de_especialistas()
+        {
+            var scene = SceneManager.CreateScene("ShotSpecialistPanel");
+            SceneManager.SetActiveScene(scene);
+            yield return null;
+            new GameObject("DemoBootstrap").AddComponent<DemoBootstrap>();
+            for (int i = 0; i < 10; i++) yield return null;
+            var panel = Object.FindAnyObjectByType<SpecialistPanelView>();
+            Assert.IsNotNull(panel, "sem SpecialistPanelView");
+            panel.Open();
+            yield return new WaitForSecondsRealtime(0.5f);
+            Capture("painel-especialistas.png");
+        }
+
         [UnityTest]
         public IEnumerator Print_do_menu_principal()
         {

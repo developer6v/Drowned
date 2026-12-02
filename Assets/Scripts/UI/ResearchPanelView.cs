@@ -67,10 +67,7 @@ namespace Drowned.UI
             foreach (var tech in game.Research.All)
             {
                 var t = tech;
-                var rowPanel = UiKit.Panel(content.transform, "Row", UiTheme.PanelBg);
-                var rowH = UiKit.Horizontal(rowPanel.transform, "H", 10f, new RectOffset(10, 10, 8, 8));
-                UiKit.Stretch(rowH.GetComponent<RectTransform>());
-                UiKit.FitHeight(rowPanel);
+                var rowH = UiKit.RowPanel(content.transform, "Row", UiTheme.PanelBg, 10f, new RectOffset(10, 10, 8, 8));
 
                 var techIcon = GameIcons.Technology(t.Id);
                 if (techIcon != null) UiKit.Icon(rowH.transform, techIcon, 44f);

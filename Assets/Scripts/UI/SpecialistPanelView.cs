@@ -40,10 +40,7 @@ namespace Drowned.UI
 
             foreach (var s in game.Specialists.All)
             {
-                var rowPanel = UiKit.Panel(col.transform, "Row", UiTheme.PanelBg);
-                var h = UiKit.Horizontal(rowPanel.transform, "H", 12f, new RectOffset(10, 10, 8, 8));
-                UiKit.Stretch(h.GetComponent<RectTransform>());
-                UiKit.FitHeight(rowPanel);
+                var h = UiKit.RowPanel(col.transform, "Row", UiTheme.PanelBg, 12f, new RectOffset(10, 10, 8, 8));
                 var icon = UiKit.Icon(h.transform, s.Icon != null ? s.Icon : GameIcons.Specialist(s.Id), 48f);
                 var textCol = UiKit.Vertical(h.transform, "Text", 2f, new RectOffset(0, 0, 0, 0));
                 UiKit.Size(textCol, flexibleWidth: 1f);
