@@ -26,13 +26,11 @@ namespace Drowned.Tests
 
         private static string OutDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs", "Screenshots"));
 
-        private int _tutorialDone;
         private int _introSeen;
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            _tutorialDone = PlayerPrefs.GetInt(TutorialView.DoneKey, 0);
             _introSeen = PlayerPrefs.GetInt(IntroView.SeenKey, 0);
             yield return null;
         }
@@ -47,7 +45,6 @@ namespace Drowned.Tests
                 _rt.Release();
                 _rt = null;
             }
-            PlayerPrefs.SetInt(TutorialView.DoneKey, _tutorialDone);
             PlayerPrefs.SetInt(IntroView.SeenKey, _introSeen);
             PlayerPrefs.Save();
             yield return null;
@@ -56,7 +53,6 @@ namespace Drowned.Tests
         [UnityTest]
         public IEnumerator Prints_dos_passos_do_tutorial()
         {
-            TutorialView.ResetDone();
             var scene = SceneManager.CreateScene("ShotTutorial");
             SceneManager.SetActiveScene(scene);
             yield return null;

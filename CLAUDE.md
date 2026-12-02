@@ -63,6 +63,7 @@ Tudo em `tools/blender`, rodando sem interface: `blender -b --python tools/blend
 
 ## Decisões já tomadas (atualizar quando mudar)
 
+- 2026-12-02: o tutorial aparece em **toda partida nova** (não só na primeira); pode ser pulado e não aparece em save carregado (SCRUM-202).
 - 2026-11-04: **4 direções** confirmado (SCRUM-115). Escala de tempo **60 s por dia, 24 ticks** (SCRUM-119). Início: 5 habitantes, 100/100/80, Moradia + Gerador + Planta de O2 + Fazenda (SCRUM-120). Colapso com **3 dias** sem energia ou oxigênio (SCRUM-121). Tudo em `docs/balanceamento/*.csv`.
 - 2026-11-04: `.meta` de `Assets/` são versionados; sempre commitar junto com o arquivo.
 - 2026-11-04: planilha de balanceamento = CSVs em `docs/balanceamento`; `Assets/Data` é gerado por **Drowned → Gerar dados da planilha** e também versionado.
