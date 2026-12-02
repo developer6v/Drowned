@@ -16,7 +16,6 @@ namespace Drowned.UI
         private Text _message;
         private Image _messageBg;
         private bool _inCrisis;
-        private bool _alarmPlayed;
 
         public void Build(Transform canvas, GameManager game)
         {
@@ -73,19 +72,15 @@ namespace Drowned.UI
             if (_inCrisis)
             {
                 string what = energy && oxygen ? "Energia e oxigênio esgotados!" : energy ? "Energia esgotada!" : "Oxigênio esgotado!";
-                int days = _game.Collapse.DaysRemaining;
-                _message.text = $"{what} {days} {(days == 1 ? "dia" : "dias")} até o colapso";
+                // A contagem fecha nas viradas de dia: dizer o dia exato evita prometer "3 dias" e colapsar em 2 e pouco
+                int lastDay = _game.Clock.Day + Mathf.Max(1, _game.Collapse.DaysRemaining) - 1;
+                _message.text = $"{what} Colapso no fim do dia {lastDay} se nada mudar";
                 _message.color = UiTheme.Danger;
                 _messageBg.gameObject.SetActive(true);
-                if (!_alarmPlayed)
-                {
-                    _alarmPlayed = true;
-                    AudioManager.PlayIfAvailable(GameSound.CrisisAlarm);
-                }
+                // O alarme é tocado pelo AudioManager no mesmo evento; aqui dobrava o som (SCRUM-203)
             }
             else
             {
-                _alarmPlayed = false;
                 if (food)
                 {
                     _message.text = "Sem alimento: a população está diminuindo";

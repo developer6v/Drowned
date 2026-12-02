@@ -134,6 +134,8 @@ namespace Drowned.UI
             _game.Structures.OnStructureBuilt += _ => Sequence.Notify(TutorialTrigger.StructureBuilt);
             _game.Clock.OnSpeedChanged += speed =>
             {
+                // O jogador soltou o tempo: a partir daqui a pausa é dele, e o fim do tutorial não mexe nela (SCRUM-203)
+                if (speed != GameSpeed.Paused) _pausedByTutorial = false;
                 if (speed != GameSpeed.Paused) Sequence.Notify(TutorialTrigger.SpeedChanged);
             };
             if (_build != null) _build.OnSelectionChanged += data =>
@@ -165,7 +167,12 @@ namespace Drowned.UI
             }
             // O passo da velocidade só faz sentido com o jogo parado
             if (step.Trigger == TutorialTrigger.SpeedChanged && _game.Clock.Speed != GameSpeed.Paused)
+            {
                 _game.Clock.SetSpeed(GameSpeed.Paused);
+                _pausedByTutorial = true;
+            }
+            // Se já havia uma estrutura escolhida na barra, o clique pedido neste passo só a desselecionaria
+            if (step.Trigger == TutorialTrigger.BuildModeEntered && _build != null && _build.IsActive) _build.Cancel();
         }
 
         private void OnFinished()

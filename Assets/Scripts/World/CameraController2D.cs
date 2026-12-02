@@ -1,3 +1,4 @@
+using Drowned.Core;
 using UnityEngine;
 #if DROWNED_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -42,6 +43,7 @@ namespace Drowned.World
         private Vector3 _targetPos;
         private float _targetSize;
         private bool _dragging;
+        private bool _dragBlocked;
         private Vector3 _dragOriginWorld;
 
         private CameraBounds Bounds
@@ -96,6 +98,8 @@ namespace Drowned.World
         private void HandleZoom()
         {
             float scroll = ReadScroll();
+            // Roda sobre a UI é da UI (rolar a lista de Pesquisa também dava zoom no mapa, SCRUM-203)
+            if (!Mathf.Approximately(scroll, 0f) && GameInput.IsPointerOverUI) scroll = 0f;
             if (Mathf.Approximately(scroll, 0f) && !ReadZoomKey(out scroll)) return;
 
             Vector3 mouseWorldBefore = _cam.ScreenToWorldPoint(ReadMousePosition());
@@ -113,16 +117,23 @@ namespace Drowned.World
         private void HandleDrag()
         {
             bool held = ReadDragHeld();
-            if (held && !_dragging)
-            {
-                _dragging = true;
-                _dragOriginWorld = _cam.ScreenToWorldPoint(ReadMousePosition());
-            }
-            else if (!held)
+            if (!held)
             {
                 _dragging = false;
+                _dragBlocked = false;
                 return;
             }
+            if (!_dragging && !_dragBlocked)
+            {
+                // Arrasto que começa sobre um painel não move o mapa
+                if (GameInput.IsPointerOverUI) _dragBlocked = true;
+                else
+                {
+                    _dragging = true;
+                    _dragOriginWorld = _cam.ScreenToWorldPoint(ReadMousePosition());
+                }
+            }
+            if (!_dragging) return;
 
             Vector3 now = _cam.ScreenToWorldPoint(ReadMousePosition());
             Vector3 delta = _dragOriginWorld - now;

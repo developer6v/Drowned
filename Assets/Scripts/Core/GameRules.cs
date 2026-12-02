@@ -46,6 +46,10 @@ namespace Drowned.Core
         [Tooltip("Dias consecutivos com energia OU oxigênio zerados até a derrota.")]
         [SerializeField, Min(1)] private int _daysToCollapse = 3;
 
+        [Header("Reserva da obra do Monumento (SCRUM-203, aba Tempo)")]
+        [Tooltip("A obra só usa o estoque que passa de N dias de consumo da cidade. 0 = pode zerar o estoque.")]
+        [SerializeField, Min(0f)] private float _monumentReserveDays = 1f;
+
         [Header("Catálogo de estruturas (barra de construção e save)")]
         [Tooltip("Todas as estruturas construíveis, na ordem da barra inferior.")]
         [SerializeField] private List<StructureData> _structures = new List<StructureData>();
@@ -72,6 +76,10 @@ namespace Drowned.Core
         public float SecondsPerDay => _secondsPerDay;
         public int TicksPerDay => _ticksPerDay;
         public int DaysToCollapse => _daysToCollapse;
+        public float MonumentReserveDays => _monumentReserveDays;
+
+        /// <summary>Define a reserva da obra em memória. Para testes e para o gerador da planilha.</summary>
+        public void SetMonumentReserveDays(float days) => _monumentReserveDays = Math.Max(0f, days);
 
         /// <summary>Define a escala de tempo em memória. Para testes e para o gerador da planilha.</summary>
         public void SetTime(float secondsPerDay, int ticksPerDay)

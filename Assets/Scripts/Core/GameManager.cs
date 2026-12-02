@@ -48,7 +48,7 @@ namespace Drowned.Core
             Structures.SetUnlockRules(Research);
             Research.SetBaseSpeedMultiplier(Specialists.ResearchSpeedMultiplier);
             Specialists.OnResearchSpeedChanged += Research.SetBaseSpeedMultiplier;
-            Monument = new MonumentManager(rules.Monument, clock.TicksPerDay, Resources, Population, Specialists, Research);
+            Monument = new MonumentManager(rules.Monument, clock.TicksPerDay, Resources, Population, Specialists, Research, rules.MonumentReserveDays);
             City = new CityLevel(rules.CityLevel, Population, Structures, Research);
             Collapse = new CollapseMonitor(rules.DaysToCollapse, Resources);
             Stats = new GameStats(Clock, Population, Structures);
@@ -73,6 +73,7 @@ namespace Drowned.Core
                 if (s.data == null) continue;
                 if (Structures.PlaceFree(s.data, s.x, s.y, s.level) != null) placed++;
             }
+            Stats.ExcludeFromBuilt(placed);
             return placed;
         }
 

@@ -7,7 +7,7 @@ namespace Drowned.World
 {
     /// <summary>
     /// Modo construção (SCRUM-129): a barra inferior chama <see cref="Select"/>, um fantasma segue o mouse no grid
-    /// (verde onde pode construir, vermelho onde não), clique esquerdo constrói, botão direito ou Esc cancela.
+    /// (verde onde pode construir, vermelho onde não), clique esquerdo constrói, clique direito (sem arrastar) ou Esc cancela.
     /// Continua no modo depois de construir, para colocar várias seguidas.
     /// Coloque no mesmo objeto do GameManager ou em um objeto "BuildMode". Precisa do GameManagerBehaviour.
     /// </summary>
@@ -106,7 +106,7 @@ namespace Drowned.World
         private void Update()
         {
             if (!IsActive) return;
-            if (GameInput.RightClickDown || GameInput.EscapeDown)
+            if (GameInput.RightClickCancel || GameInput.EscapeDown)
             {
                 Cancel();
                 return;
@@ -124,9 +124,11 @@ namespace Drowned.World
 
             Vector3 world = _camera.ScreenToWorldPoint(GameInput.MousePosition);
             world.z = 0f;
-            Vector2Int cell = _map.WorldToGrid(world);
-            // A célula sob o mouse fica no centro da pegada
-            Anchor = new Vector2Int(cell.x - (Selected.FootprintWidth - 1) / 2, cell.y - (Selected.FootprintHeight - 1) / 2);
+            // O cursor fica no centro da pegada: desloca o ponto do mouse de volta até a célula âncora. Com a conta
+            // em células inteiras, uma pegada 2x2 ficava com o cursor no canto (SCRUM-203).
+            Vector3 toCenter = (_map.GridToWorldCenter(Selected.FootprintWidth - 1, Selected.FootprintHeight - 1) - _map.GridToWorldCenter(0, 0)) * 0.5f;
+            Vector2Int cell = _map.WorldToGrid(world - toCenter);
+            Anchor = cell;
 
             LastCheck = _game.Structures.CanBuild(Selected, Anchor.x, Anchor.y, out _);
             _ghost.color = LastCheck == BuildResult.Ok ? _okColor : _blockedColor;

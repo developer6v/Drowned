@@ -11,7 +11,8 @@ namespace Drowned.Monument
     /// Restauração do Monumento Central em etapas (SCRUM-160). Lógica pura, testável.
     ///
     /// Com a obra ativa, a cada tick retira do estoque até <c>ContributionPerDay / TicksPerDay</c> de cada recurso
-    /// (nunca mais do que há) e soma em <see cref="Delivered"/>. A etapa conclui quando os recursos foram entregues
+    /// e soma em <see cref="Delivered"/>. Só usa o que passa da <see cref="Reserve"/> (SCRUM-203): antes ela levava
+    /// o estoque a zero e a cidade colapsava com a obra ligada. A etapa conclui quando os recursos foram entregues
     /// e população, especialistas e tecnologias atendem. Ao concluir a última, <see cref="OnCompleted"/> (vitória).
     /// </summary>
     public sealed class MonumentManager
@@ -22,6 +23,8 @@ namespace Drowned.Monument
         /// <summary>Entrega de recursos mudou. Para a barra de progresso.</summary>
         public event Action<float> OnProgressChanged;
         public event Action<bool> OnActiveChanged;
+        /// <summary><see cref="DrainPerDay"/> mudou. Para a barra de recursos descontar a obra da taxa.</summary>
+        public event Action OnDrainChanged;
 
         public MonumentData Data { get; }
         public int TicksPerDay { get; }
@@ -35,6 +38,28 @@ namespace Drowned.Monument
 
         /// <summary>A obra está recebendo recursos.</summary>
         public bool IsActive { get; private set; }
+
+        /// <summary>Dias de consumo da cidade que a obra deixa no estoque (aba Tempo da planilha).</summary>
+        public float ReserveDays { get; }
+
+        /// <summary>Estoque que a obra não toca: <see cref="ReserveDays"/> dias do consumo atual.</summary>
+        public ResourceBundle Reserve => _resources.ConsumptionPerDay * ReserveDays;
+
+        /// <summary>Quanto a obra tirou no último tick, convertido para "por dia". Zero com a obra parada.</summary>
+        public ResourceBundle DrainPerDay { get; private set; }
+
+        /// <summary>Obra ligada, ainda falta recurso, mas o estoque do que falta está todo dentro da reserva.</summary>
+        public bool IsWaitingForSurplus
+        {
+            get
+            {
+                if (!IsActive || IsComplete) return false;
+                var remaining = Remaining;
+                if (remaining.IsZero) return false;
+                var spare = (_resources.Stock - Reserve).ClampedToZero();
+                return ResourceBundle.Min(remaining, spare).IsZero;
+            }
+        }
 
         /// <summary>Recursos já entregues à etapa atual.</summary>
         public ResourceBundle Delivered { get; private set; }
@@ -63,9 +88,11 @@ namespace Drowned.Monument
         private readonly SpecialistManager _specialists;
         private readonly ResearchManager _research;
 
-        public MonumentManager(MonumentData data, int ticksPerDay, ResourceManager resources, PopulationManager population, SpecialistManager specialists, ResearchManager research)
+        public MonumentManager(MonumentData data, int ticksPerDay, ResourceManager resources, PopulationManager population, SpecialistManager specialists, ResearchManager research, float reserveDays = 0f)
         {
             if (ticksPerDay <= 0) throw new ArgumentOutOfRangeException(nameof(ticksPerDay));
+            if (reserveDays < 0f) throw new ArgumentOutOfRangeException(nameof(reserveDays));
+            ReserveDays = reserveDays;
             Data = data;
             TicksPerDay = ticksPerDay;
             _resources = resources ?? throw new ArgumentNullException(nameof(resources));
@@ -83,7 +110,15 @@ namespace Drowned.Monument
             if (IsComplete) active = false;
             if (active == IsActive) return;
             IsActive = active;
+            if (!IsActive) SetDrain(ResourceBundle.Zero);
             OnActiveChanged?.Invoke(IsActive);
+        }
+
+        private void SetDrain(ResourceBundle perDay)
+        {
+            if (perDay == DrainPerDay) return;
+            DrainPerDay = perDay;
+            OnDrainChanged?.Invoke();
         }
 
         public void ToggleActive() => SetActive(!IsActive);
@@ -118,8 +153,11 @@ namespace Drowned.Monument
             if (stage == null) return;
 
             var want = ResourceBundle.Min(stage.ContributionPerDay / TicksPerDay, Remaining);
-            var take = ResourceBundle.Min(want, _resources.Stock).ClampedToZero();
-            if (!take.IsZero && _resources.TrySpend(take, out _))
+            var spare = (_resources.Stock - Reserve).ClampedToZero();
+            var take = ResourceBundle.Min(want, spare).ClampedToZero();
+            bool spent = !take.IsZero && _resources.TrySpend(take, out _);
+            SetDrain(spent ? take * TicksPerDay : ResourceBundle.Zero);
+            if (spent)
             {
                 Delivered += take;
                 OnProgressChanged?.Invoke(Progress);
@@ -151,6 +189,7 @@ namespace Drowned.Monument
             CurrentStageIndex = Mathf.Clamp(currentStageIndex, 0, StageCount);
             Delivered = delivered.ClampedToZero();
             IsActive = active && !IsComplete;
+            SetDrain(ResourceBundle.Zero);
             OnProgressChanged?.Invoke(Progress);
             OnActiveChanged?.Invoke(IsActive);
         }

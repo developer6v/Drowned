@@ -56,7 +56,10 @@ namespace Drowned.UI
             SpecialistPanel = Add<SpecialistPanelView>("SpecialistPanel");
 
             var resourceBar = Add<ResourceBarView>("ResourceBar");
-            resourceBar.Build(root, _game, _resourceIcons, ResearchPanel.Toggle, SpecialistPanel.Toggle);
+            // Um painel por vez: eles ficam no mesmo lugar da tela (SCRUM-203)
+            resourceBar.Build(root, _game, _resourceIcons,
+                () => { SpecialistPanel.Close(); ResearchPanel.Toggle(); },
+                () => { ResearchPanel.Close(); SpecialistPanel.Toggle(); });
             Add<PopulationView>("Population").Build(root, _game);
             var monumentPanel = Add<MonumentPanelView>("MonumentPanel");
             monumentPanel.Build(root, _game);
@@ -79,6 +82,13 @@ namespace Drowned.UI
             Toast.Build(root);
             PauseMenu = Add<PauseMenuView>("PauseMenu");
             PauseMenu.Build(root, _game, Toast);
+            // Esc fecha primeiro o painel aberto; só sem painel é que abre o menu de pausa
+            PauseMenu.TryCloseOverlay = () =>
+            {
+                if (ResearchPanel.IsOpen) { ResearchPanel.Close(); return true; }
+                if (SpecialistPanel.IsOpen) { SpecialistPanel.Close(); return true; }
+                return false;
+            };
             Add<EndScreenView>("EndScreen").Build(root, _game);
 
             // Mensagens rápidas

@@ -22,6 +22,8 @@ namespace Drowned.Research
         /// <summary>Progresso da tecnologia atual mudou (0 a 1).</summary>
         public event Action<float> OnProgressChanged;
         public event Action OnRatesChanged;
+        /// <summary><see cref="StoredPoints"/> mudou (pontos guardados sem tecnologia escolhida).</summary>
+        public event Action OnStoredPointsChanged;
 
         public IReadOnlyList<TechnologyData> All { get; }
         public IReadOnlyList<TechnologyData> Researched => _researched;
@@ -168,6 +170,7 @@ namespace Drowned.Research
             if (Current == null)
             {
                 StoredPoints += points;
+                OnStoredPointsChanged?.Invoke();
                 return;
             }
 

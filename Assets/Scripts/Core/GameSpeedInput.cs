@@ -24,6 +24,10 @@ namespace Drowned.Core
         private void Update()
         {
             if (_clock.Clock == null) return;
+            // Partida encerrada: os atalhos não religam o relógio atrás da tela final (SCRUM-203).
+            // Com o menu de pausa aberto, o PauseMenuView desabilita este componente.
+            var gm = GameManagerBehaviour.Instance;
+            if (gm != null && gm.Game != null && gm.Game.IsOver) return;
 
             if (PressedToggle()) _clock.Clock.TogglePause();
             else if (PressedDigit(1)) _clock.Clock.SetSpeed(GameSpeed.Normal);

@@ -41,8 +41,15 @@ namespace Drowned.UI
 
         public static void EnsureEventSystem()
         {
-            if (EventSystem.current != null) return;
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.sendNavigationEvents = false;
+                return;
+            }
             var es = new GameObject("EventSystem", typeof(EventSystem));
+            // A UI é só de mouse. Com navegação ligada, o último botão clicado ficava selecionado e Enter o acionava
+            // de novo (empilhava introduções), e WASD da câmera andava pela seleção sem ninguém ver (SCRUM-203).
+            es.GetComponent<EventSystem>().sendNavigationEvents = false;
 #if DROWNED_INPUT_SYSTEM && ENABLE_INPUT_SYSTEM
             es.AddComponent<InputSystemUIInputModule>();
 #else
@@ -359,6 +366,26 @@ namespace Drowned.UI
             h.childControlHeight = true;
             h.childForceExpandWidth = false;
             h.childForceExpandHeight = false;
+            return img;
+        }
+
+        /// <summary>
+        /// Painel cujo próprio objeto empilha os filhos na vertical e cresce com eles (SCRUM-203). Para painéis de
+        /// altura variável: com altura fixa e a coluna num filho esticado, o texto que não cabe vaza sobre os vizinhos.
+        /// A largura continua sendo a do RectTransform.
+        /// </summary>
+        public static Image ColumnPanel(Transform parent, string name, Color color, float spacing = 6f, RectOffset padding = null)
+        {
+            var img = Panel(parent, name, color);
+            var v = img.gameObject.AddComponent<VerticalLayoutGroup>();
+            v.spacing = spacing;
+            v.padding = padding ?? new RectOffset(10, 10, 8, 8);
+            v.childAlignment = TextAnchor.UpperLeft;
+            v.childControlWidth = true;
+            v.childControlHeight = true;
+            v.childForceExpandWidth = true;
+            v.childForceExpandHeight = false;
+            FitHeight(img);
             return img;
         }
 

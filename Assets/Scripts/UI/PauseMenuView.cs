@@ -6,9 +6,17 @@ using UnityEngine.UI;
 
 namespace Drowned.UI
 {
-    /// <summary>Menu de pausa (SCRUM-179): Esc abre/fecha; Continuar, Salvar, Carregar, Menu principal, Sair.</summary>
+    /// <summary>
+    /// Menu de pausa (SCRUM-179): Esc abre/fecha; Continuar, Salvar, Carregar, Menu principal, Sair.
+    /// Roda antes do modo construção e do seletor (ordem -10): eles cancelam no mesmo Esc, e se rodassem primeiro
+    /// este menu já os encontrava inativos e abria junto (SCRUM-203).
+    /// </summary>
+    [DefaultExecutionOrder(-10)]
     public sealed class PauseMenuView : MonoBehaviour
     {
+        /// <summary>Fecha um painel aberto por cima do jogo, se houver. Verdadeiro se fechou (o Esc foi gasto nisso).</summary>
+        public System.Func<bool> TryCloseOverlay;
+
         private GameManager _game;
         private GameObject _root;
         private Button _loadButton;
@@ -70,13 +78,23 @@ namespace Drowned.UI
             if (!_wasPaused) _game.Clock.SetSpeed(GameSpeed.Paused);
             RefreshLoad();
             _root.SetActive(true);
+            SetSpeedKeys(false);
+        }
+
+        /// <summary>Com o menu aberto, Espaço e 1/2/3 não mexem na velocidade: o jogo corria atrás do menu (SCRUM-203).</summary>
+        private static void SetSpeedKeys(bool enabled)
+        {
+            var clock = GameClockBehaviour.Instance;
+            var keys = clock != null ? clock.GetComponent<GameSpeedInput>() : null;
+            if (keys != null) keys.enabled = enabled;
         }
 
         public void Close()
         {
             if (!IsOpen) return;
             _root.SetActive(false);
-            if (!_wasPaused && _game.Clock.IsPaused) _game.Clock.TogglePause();
+            SetSpeedKeys(true);
+            if (!_wasPaused && !_game.IsOver && _game.Clock.IsPaused) _game.Clock.TogglePause();
         }
 
         private void Update()
@@ -88,6 +106,7 @@ namespace Drowned.UI
                 Close();
                 return;
             }
+            if (TryCloseOverlay != null && TryCloseOverlay()) return;
             // Esc com modo construção ou seleção ativa é consumido por eles.
             var build = BuildModeController.Instance;
             if (build != null && build.IsActive) return;

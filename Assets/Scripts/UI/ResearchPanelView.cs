@@ -89,6 +89,7 @@ namespace Drowned.UI
             game.Research.OnCurrentChanged += _ => Refresh();
             game.Research.OnProgressChanged += _ => RefreshProgress();
             game.Research.OnRatesChanged += RefreshHeader;
+            game.Research.OnStoredPointsChanged += RefreshHeader;
             Refresh();
             _root.SetActive(false);
         }
@@ -113,7 +114,12 @@ namespace Drowned.UI
         private void RefreshHeader()
         {
             var r = _game.Research;
-            _header.text = $"{r.EffectivePointsPerDay:0.#} pontos/dia  (x{r.SpeedMultiplier:0.##})   Guardados: {r.StoredPoints:0}";
+            // Sem laboratório a barra de progresso nunca anda: dizer isso em vez de só mostrar "0 pontos/dia" (SCRUM-203)
+            bool noSource = r.PointsPerDay <= 0f;
+            _header.text = noSource
+                ? $"Sem Laboratório: construa um para gerar pontos de pesquisa.   Guardados: {r.StoredPoints:0}"
+                : $"{r.EffectivePointsPerDay:0.#} pontos/dia  (x{r.SpeedMultiplier:0.##})   Guardados: {r.StoredPoints:0}";
+            _header.color = noSource ? UiTheme.Amber : UiTheme.TextMuted;
         }
 
         private void RefreshProgress()

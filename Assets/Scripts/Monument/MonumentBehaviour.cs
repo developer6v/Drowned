@@ -70,7 +70,13 @@ namespace Drowned.Monument
         }
 
         private void HandleCompleted() => onCompleted?.Invoke();
-        private void HandleProgress(float progress) => onProgressChanged?.Invoke(progress);
+        private void HandleProgress(float progress)
+        {
+            // O save é aplicado depois do Awake e só avisa por aqui: sem isso o Monumento carregado
+            // aparecia como ruína até a próxima etapa (SCRUM-203).
+            RefreshSprite();
+            onProgressChanged?.Invoke(progress);
+        }
         private void HandleActive(bool active) => onActiveChanged?.Invoke(active);
 
         private void OnDestroy()

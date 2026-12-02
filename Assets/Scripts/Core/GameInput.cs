@@ -54,6 +54,54 @@ namespace Drowned.Core
             }
         }
 
+        /// <summary>Distância em pixels até onde soltar o botão direito ainda conta como clique, e não como arrasto.</summary>
+        public const float ClickSlopPixels = 8f;
+
+        private static int _cancelFrame = -1;
+        private static bool _cancelValue;
+        private static bool _cancelTracking;
+        private static Vector2 _cancelDownPos;
+
+        /// <summary>
+        /// Botão direito solto sem ter arrastado: é o "cancelar" do modo construção e da seleção (SCRUM-203).
+        /// O botão direito também arrasta o mapa; cancelar ao apertar derrubava a construção a cada arrasto.
+        /// Precisa ser lido em todo quadro por alguém (o BuildModeController ou o StructureSelector leem).
+        /// </summary>
+        public static bool RightClickCancel
+        {
+            get
+            {
+                if (Time.frameCount == _cancelFrame) return _cancelValue;
+                _cancelFrame = Time.frameCount;
+                _cancelValue = false;
+                if (RightClickDown)
+                {
+                    _cancelTracking = true;
+                    _cancelDownPos = MousePosition;
+                }
+                else if (_cancelTracking && RightClickUp)
+                {
+                    _cancelTracking = false;
+                    _cancelValue = (MousePosition - _cancelDownPos).sqrMagnitude <= ClickSlopPixels * ClickSlopPixels;
+                }
+                return _cancelValue;
+            }
+        }
+
+        public static bool RightClickUp
+        {
+            get
+            {
+#if DROWNED_INPUT_SYSTEM && ENABLE_INPUT_SYSTEM
+                return Mouse.current != null && Mouse.current.rightButton.wasReleasedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+                return Input.GetMouseButtonUp(1);
+#else
+                return false;
+#endif
+            }
+        }
+
         public static bool EscapeDown
         {
             get

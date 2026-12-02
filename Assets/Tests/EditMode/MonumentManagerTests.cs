@@ -180,6 +180,45 @@ namespace Drowned.Tests
         }
 
         [Test]
+        public void ObraSoUsaOQuePassaDaReserva()
+        {
+            // A cidade consome 20 de energia por dia; com reserva de 1 dia a obra para em 20 (SCRUM-203)
+            _resources.SetSource("cidade", ResourceBundle.Zero, new ResourceBundle(20f, 0f, 0f));
+            var data = Track(MonumentData.Create(new[] { Stage("A", new ResourceBundle(100f, 0f, 0f), new ResourceBundle(100f, 0f, 0f)) }));
+            var m = new MonumentManager(data, 10, _resources, _population, _specialists, _research, reserveDays: 1f);
+            int drainEvents = 0;
+            m.OnDrainChanged += () => drainEvents++;
+            m.SetActive(true);
+
+            m.Tick();
+            Assert.AreEqual(90f, _resources.Stock.Energy, 1e-4f);
+            Assert.AreEqual(100f, m.DrainPerDay.Energy, 1e-3f, "10 por tick, 10 ticks por dia");
+            Assert.IsFalse(m.IsWaitingForSurplus);
+
+            for (int i = 0; i < 20; i++) m.Tick();
+            Assert.AreEqual(20f, _resources.Stock.Energy, 1e-3f, "não desce da reserva");
+            Assert.AreEqual(80f, m.Delivered.Energy, 1e-3f);
+            Assert.IsTrue(m.DrainPerDay.IsZero);
+            Assert.IsTrue(m.IsWaitingForSurplus);
+            Assert.AreEqual(2, drainEvents, "começou a tirar e parou");
+
+            _resources.Add(new ResourceBundle(5f, 0f, 0f));
+            m.Tick();
+            Assert.AreEqual(20f, _resources.Stock.Energy, 1e-3f, "volta a usar só o excedente");
+        }
+
+        [Test]
+        public void DesligarAObraZeraOQueElaTira()
+        {
+            var m = NewMonument(Stage("A", new ResourceBundle(100f, 0f, 0f), new ResourceBundle(50f, 0f, 0f)));
+            m.SetActive(true);
+            m.Tick();
+            Assert.AreEqual(50f, m.DrainPerDay.Energy, 1e-3f);
+            m.SetActive(false);
+            Assert.IsTrue(m.DrainPerDay.IsZero);
+        }
+
+        [Test]
         public void SemDadosNaoFazNada()
         {
             var m = new MonumentManager(null, 10, _resources, _population, _specialists, _research);

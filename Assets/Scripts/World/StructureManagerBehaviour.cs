@@ -29,6 +29,14 @@ namespace Drowned.World
         public static int SortingOrderFor(int x, int y) => SortingBase - 2 * (x + y);
 
         /// <summary>
+        /// Ordem para uma pegada maior que 1x1 (SCRUM-203). Usar só a âncora empatava com a vizinha da diagonal da
+        /// frente e deixava o Monumento 4x4 por cima de quem está colado na frente dele. Com a profundidade da
+        /// âncora + (lado - 1), as vizinhas da frente (soma menor) ficam por cima e as de trás (soma maior), por baixo.
+        /// </summary>
+        public static int SortingOrderFor(int x, int y, int width, int height) =>
+            SortingOrderFor(x + Mathf.Min(width, height) - 1, y);
+
+        /// <summary>
         /// Ordem do habitante na célula (x, y): na frente de estruturas cuja âncora está na mesma fileira ou atrás,
         /// atrás das que estão mais à frente.
         /// </summary>
@@ -89,7 +97,7 @@ namespace Drowned.World
 
             var renderer = go.AddComponent<SpriteRenderer>();
             renderer.sortingLayerName = _sortingLayer;
-            renderer.sortingOrder = SortingOrderFor(instance.X, instance.Y);
+            renderer.sortingOrder = SortingOrderFor(instance.X, instance.Y, instance.Data.FootprintWidth, instance.Data.FootprintHeight);
             renderer.sprite = instance.CurrentLevel.Sprite;
             _views[instance.Id] = renderer;
             // Sombra de contato do tamanho da pegada

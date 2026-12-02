@@ -88,9 +88,11 @@ namespace Drowned.UI
 
             BuildStructurePanel(canvas);
 
-            game.Resources.OnStockChanged += _ => RefreshButtons();
-            game.Research.OnResearched += _ => RefreshButtons();
-            game.Specialists.OnSpecialistUnlocked += _ => RefreshButtons();
+            // O painel da estrutura selecionada acompanha os mesmos eventos: o "Melhorar" ficava parado no estado
+            // de quando a estrutura foi clicada (SCRUM-203)
+            game.Resources.OnStockChanged += _ => { RefreshButtons(); RefreshSelected(); };
+            game.Research.OnResearched += _ => { RefreshButtons(); RefreshSelected(); };
+            game.Specialists.OnSpecialistUnlocked += _ => { RefreshButtons(); RefreshSelected(); };
             _build.OnSelectionChanged += _ => RefreshButtons();
             _selector.OnSelected += RefreshStructurePanel;
             RefreshButtons();
@@ -116,6 +118,8 @@ namespace Drowned.UI
             _structurePanel.gameObject.SetActive(false);
         }
 
+        private static readonly string OnAmberHex = "#" + ColorUtility.ToHtmlStringRGB(UiTheme.TextOnAmber);
+
         public static string CostText(ResourceBundle cost)
         {
             var parts = new List<string>(3);
@@ -123,6 +127,11 @@ namespace Drowned.UI
             if (cost.Oxygen > 0f) parts.Add($"O {Mathf.CeilToInt(cost.Oxygen)}");
             if (cost.Food > 0f) parts.Add($"A {Mathf.CeilToInt(cost.Food)}");
             return parts.Count == 0 ? "grátis" : string.Join("  ", parts);
+        }
+
+        private void RefreshSelected()
+        {
+            if (_selector.Selected != null) RefreshStructurePanel(_selector.Selected);
         }
 
         private void RefreshButtons()
@@ -134,10 +143,13 @@ namespace Drowned.UI
                 bool affordable = _game.Resources.CanAfford(cost);
                 e.Button.interactable = unlocked;
                 string costText = unlocked ? CostText(cost) : "bloqueado (tecnologia)";
-                string color = !unlocked ? "#A0B0C0" : affordable ? "#E6F0FF" : "#F24D40";
+                bool selected = _build.Selected == e.Data;
+                // No botão selecionado (âmbar) o custo claro sumia: usa a cor escura do texto sobre âmbar
+                string color = selected ? (affordable ? OnAmberHex : "#8A1A10")
+                    : !unlocked ? "#A0B0C0" : affordable ? "#E6F0FF" : "#F24D40";
                 e.Text.text = $"{e.Data.DisplayName}\n<color={color}>{costText}</color>";
                 e.Text.supportRichText = true;
-                UiKit.SetSelected(e.Button, _build.Selected == e.Data);
+                UiKit.SetSelected(e.Button, selected);
             }
         }
 

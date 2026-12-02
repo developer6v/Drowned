@@ -33,6 +33,7 @@ namespace Drowned.World
         private float _popStart = -1f;
         private float _popDuration;
         private float _nextBubble;
+        private Color _tint = Color.white;
         private System.Random _rng;
         private readonly List<(Transform t, SpriteRenderer r, float born, float life, float drift)> _bubbles =
             new List<(Transform, SpriteRenderer, float, float, float)>();
@@ -61,6 +62,13 @@ namespace Drowned.World
             else transform.localScale = Vector3.one;
         }
 
+        /// <summary>Cor por cima do sprite (destaque da seleção). O brilho do gerador multiplica por ela.</summary>
+        public void SetTint(Color tint)
+        {
+            _tint = tint;
+            if (_renderer != null) _renderer.color = tint;
+        }
+
         /// <summary>Animação curta de subida de nível.</summary>
         public void PlayUpgrade() => Play(_upgradeDuration, bubbles: 3);
 
@@ -68,8 +76,9 @@ namespace Drowned.World
         {
             _popStart = Time.unscaledTime;
             _popDuration = duration;
-            transform.localScale = new Vector3(1f, 0f, 1f);
+            // Bolhas antes de achatar: com escala Y zero o topo do sprite coincide com a base e elas saíam do chão
             for (int i = 0; i < bubbles; i++) SpawnBubble(spread: 0.45f);
+            transform.localScale = new Vector3(1f, 0f, 1f);
         }
 
         private void Update()
@@ -96,7 +105,7 @@ namespace Drowned.World
             if (_category == StructureCategory.Energy && !over)
             {
                 float g = StructureAnimMath.Pulse01(now, _phase, _glowSpeed) * _glowStrength;
-                _renderer.color = new Color(1f + g, 1f + g * 0.8f, 1f + g * 0.3f, 1f);
+                _renderer.color = new Color(1f + g, 1f + g * 0.8f, 1f + g * 0.3f, 1f) * _tint;
             }
 
             // Bolhas de idle

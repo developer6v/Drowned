@@ -32,6 +32,12 @@ namespace Drowned.Core
         public GameClock Clock { get; private set; }
 
         /// <summary>
+        /// Teto de tempo real por quadro (SCRUM-203). Sem isso, um travamento ou arrastar a janela por 30 s virava
+        /// meio dia simulado de uma vez (ou dias inteiros em 3x). É limite técnico, não número de balanceamento.
+        /// </summary>
+        public const float MaxFrameSeconds = 0.25f;
+
+        /// <summary>
         /// Define a escala de tempo por código antes do <c>Awake</c> (objeto ainda inativo), para quem monta
         /// a cena por script com os valores do <c>GameRules</c> da planilha (SCRUM-118). Depois do Awake não tem efeito.
         /// </summary>
@@ -66,7 +72,7 @@ namespace Drowned.Core
         {
             // unscaledDeltaTime: a velocidade é tratada pelo GameClock, não pelo Time.timeScale,
             // para que animações de UI e menus continuem normais quando o jogo está pausado.
-            Clock.Advance(Time.unscaledDeltaTime);
+            Clock.Advance(Mathf.Min(Time.unscaledDeltaTime, MaxFrameSeconds));
         }
 
         private void OnDestroy()

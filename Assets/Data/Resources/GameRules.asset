@@ -15,6 +15,7 @@ MonoBehaviour:
   _secondsPerDay: 60
   _ticksPerDay: 24
   _daysToCollapse: 3
+  _monumentReserveDays: 1
   _structures:
   - {fileID: 11400000, guid: 99c8c435f8cff164c9a0a9d8e065cf71, type: 2}
   - {fileID: 11400000, guid: 5d02a985fe7a63848863406e223a6260, type: 2}

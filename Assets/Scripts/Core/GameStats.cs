@@ -36,6 +36,12 @@ namespace Drowned.Core
         public int Days => _clock.Day;
         public int FinalPopulation => _population.Population;
 
+        /// <summary>
+        /// Desconta estruturas colocadas de graça no começo da partida, que também disparam o evento de construção:
+        /// "Estruturas construídas" na tela final é só o que o jogador construiu (SCRUM-203).
+        /// </summary>
+        public void ExcludeFromBuilt(int count) => StructuresBuilt = Math.Max(0, StructuresBuilt - Math.Max(0, count));
+
         /// <summary>Chamado pelo ResearchManager (SCRUM-147).</summary>
         public void RegisterTechnology() => TechnologiesResearched++;
 
