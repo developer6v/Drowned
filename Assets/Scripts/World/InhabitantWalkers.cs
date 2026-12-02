@@ -197,7 +197,24 @@ namespace Drowned.World
             return false;
         }
 
-        private Vector3 CenterOfMap() => _map.GridToWorldCenter(_map.Map.Width / 2, _map.Map.Height / 2);
+        /// <summary>
+        /// Último recurso quando o sorteio não acha célula livre: a célula andável mais próxima do centro do mapa.
+        /// O centro em si fica dentro do Monumento, e quem nascia ali nunca achava rota para sair (SCRUM-203).
+        /// </summary>
+        private Vector3 CenterOfMap()
+        {
+            var grid = _map.Map;
+            int cx = grid.Width / 2, cy = grid.Height / 2;
+            int reach = Mathf.Max(grid.Width, grid.Height);
+            for (int r = 0; r <= reach; r++)
+                for (int dx = -r; dx <= r; dx++)
+                    for (int dy = -r; dy <= r; dy++)
+                    {
+                        if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != r) continue; // só o anel de raio r
+                        if (InhabitantMath.IsWalkable(grid, cx + dx, cy + dy)) return _map.GridToWorldCenter(cx + dx, cy + dy);
+                    }
+            return _map.GridToWorldCenter(cx, cy);
+        }
 
         /// <summary>Espalha dentro da célula para não andarem todos em fila no centro.</summary>
         private Vector3 Jitter(Vector3 c) =>

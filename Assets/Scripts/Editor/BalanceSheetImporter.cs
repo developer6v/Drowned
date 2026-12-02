@@ -68,7 +68,7 @@ namespace Drowned.Editor
         // ------------------------------------------------------------------ modelo intermediário
         private sealed class Model
         {
-            public float SecondsPerDay, TicksPerDay, DaysToCollapse;
+            public float SecondsPerDay, TicksPerDay, DaysToCollapse, MonumentReserveDays;
             public int InitialPopulation;
             public ResourceBundle InitialStock;
             public PopulationConfig Population;
@@ -113,6 +113,7 @@ namespace Drowned.Editor
             m.SecondsPerDay = Num(tempo, "secondsPerDay", 1f, errors, "Tempo.csv");
             m.TicksPerDay = Num(tempo, "ticksPerDay", 1f, errors, "Tempo.csv");
             m.DaysToCollapse = Num(tempo, "daysToCollapse", 1f, errors, "Tempo.csv");
+            m.MonumentReserveDays = Num(tempo, "monumentReserveDays", 0f, errors, "Tempo.csv");
 
             var inicial = ReadParams(Path.Combine(dir, "Inicial.csv"), errors);
             m.InitialPopulation = (int)Num(inicial, "initialPopulation", 0f, errors, "Inicial.csv");
@@ -379,6 +380,7 @@ namespace Drowned.Editor
             }
             var freshRules = GameRules.Create((int)m.DaysToCollapse, m.InitialStock, m.Population, initial);
             freshRules.SetTime(m.SecondsPerDay, (int)m.TicksPerDay);
+            freshRules.SetMonumentReserveDays(m.MonumentReserveDays);
             freshRules.SetStructureCatalog(m.Structures.ConvertAll(s => structures[s.Id]));
             freshRules.SetSpecialists(m.Specialists.ConvertAll(s => specialists[s.Id]));
             freshRules.SetTechnologies(m.Technologies.ConvertAll(t => technologies[t.Id]));

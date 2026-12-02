@@ -84,6 +84,7 @@ namespace Drowned.UI
 
             game.Resources.OnStockChanged += _ => RefreshValues();
             game.Resources.OnRatesChanged += RefreshValues;
+            game.Monument.OnDrainChanged += RefreshValues;
             game.Clock.OnNewDay += _ => RefreshDay();
             game.Clock.OnSpeedChanged += _ => RefreshSpeed();
             RefreshValues();
@@ -94,7 +95,8 @@ namespace Drowned.UI
         private void RefreshValues()
         {
             var stock = _game.Resources.Stock;
-            var net = _game.Resources.NetPerDay;
+            // A obra do Monumento gasta fora das fontes: sem descontar, a taxa ficava verde com o estoque caindo (SCRUM-203)
+            var net = _game.Resources.NetPerDay - _game.Monument.DrainPerDay;
             foreach (var e in _entries)
             {
                 e.Value.text = Mathf.FloorToInt(stock[e.Type]).ToString();

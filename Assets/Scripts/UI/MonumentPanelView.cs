@@ -22,11 +22,11 @@ namespace Drowned.UI
         public void Build(Transform canvas, GameManager game)
         {
             _game = game;
-            var panel = UiKit.Panel(canvas, "MonumentPanel", UiTheme.PanelBg);
+            // Altura pelo conteúdo: a lista "Falta: ..." das últimas etapas não cabia nos 230 px fixos (SCRUM-203)
+            var panel = UiKit.ColumnPanel(canvas, "MonumentPanel", UiTheme.PanelBg, 6f);
             Panel = panel.rectTransform;
-            UiKit.Anchor(panel.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-12f, -76f), new Vector2(340f, 230f));
-            var col = UiKit.Vertical(panel.transform, "Col", 6f);
-            UiKit.Stretch(col.GetComponent<RectTransform>());
+            UiKit.Anchor(panel.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-12f, -76f), new Vector2(340f, 0f));
+            var col = panel;
 
             UiKit.Label(col.transform, "Monumento Central", UiTheme.FontSmall, UiTheme.TextMuted);
             _title = UiKit.Label(col.transform, "", UiTheme.FontNormal, UiTheme.Text, TextAnchor.MiddleLeft, FontStyle.Bold);
@@ -39,6 +39,7 @@ namespace Drowned.UI
             game.Monument.OnProgressChanged += _ => Refresh();
             game.Monument.OnStageCompleted += _ => Refresh();
             game.Monument.OnActiveChanged += _ => Refresh();
+            game.Monument.OnDrainChanged += Refresh;
             game.Monument.OnCompleted += Refresh;
             game.Population.OnPopulationChanged += _ => Refresh();
             game.Specialists.OnSpecialistUnlocked += _ => Refresh();
@@ -56,7 +57,7 @@ namespace Drowned.UI
                 _title.text = "Monumento restaurado!";
                 _fill.fillAmount = 1f;
                 _resources.text = "";
-                _missing.text = "";
+                _missing.gameObject.SetActive(false);
                 _toggle.gameObject.SetActive(false);
                 return;
             }
@@ -77,7 +78,12 @@ namespace Drowned.UI
             _resources.text = string.Join("   ", lines);
 
             var missing = m.MissingRequirements();
-            _missing.text = missing.Count == 0 ? "" : "Falta: " + string.Join("; ", missing);
+            var notes = new List<string>();
+            if (missing.Count > 0) notes.Add("Falta: " + string.Join("; ", missing));
+            // Obra ligada e parada: explica por quê, em vez de a barra simplesmente não andar
+            if (m.IsWaitingForSurplus) notes.Add("Obra esperando: ela só usa o que passa da reserva da cidade. Produza mais.");
+            _missing.text = string.Join("\n", notes);
+            _missing.gameObject.SetActive(notes.Count > 0);
 
             _toggle.gameObject.SetActive(true);
             UiKit.ButtonText(_toggle).text = m.IsActive ? "Obra ligada (clique para pausar)" : "Ligar obra";

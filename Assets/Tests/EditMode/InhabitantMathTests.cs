@@ -113,5 +113,24 @@ namespace Drowned.Tests
             Assert.Less(StructureManagerBehaviour.WalkerSortingOrderFor(5, 6), building, "fileira de trás: atrás");
             Assert.AreNotEqual(StructureManagerBehaviour.WalkerSortingOrderFor(5, 6), building, "sem empate");
         }
+
+        [Test]
+        public void Pegada_grande_fica_atras_de_quem_esta_colado_na_frente()
+        {
+            // Monumento 4x4 com âncora em (10,10) ocupa x e y de 10 a 13 (SCRUM-203)
+            int monument = StructureManagerBehaviour.SortingOrderFor(10, 10, 4, 4);
+            Assert.Greater(StructureManagerBehaviour.SortingOrderFor(13, 9), monument, "colada na frente, lado y");
+            Assert.Greater(StructureManagerBehaviour.SortingOrderFor(9, 13), monument, "colada na frente, lado x");
+            Assert.Greater(StructureManagerBehaviour.WalkerSortingOrderFor(12, 9), monument, "habitante na frente");
+            Assert.Less(StructureManagerBehaviour.SortingOrderFor(14, 10), monument, "colada atrás, lado x");
+            Assert.Less(StructureManagerBehaviour.SortingOrderFor(10, 14), monument, "colada atrás, lado y");
+            Assert.Less(StructureManagerBehaviour.WalkerSortingOrderFor(14, 10), monument, "habitante atrás");
+
+            // 2x2 em (4,4): a vizinha da diagonal da frente não empata mais
+            int farm = StructureManagerBehaviour.SortingOrderFor(4, 4, 2, 2);
+            Assert.Greater(StructureManagerBehaviour.SortingOrderFor(5, 3), farm);
+            Assert.Greater(StructureManagerBehaviour.SortingOrderFor(3, 5), farm);
+            Assert.AreEqual(StructureManagerBehaviour.SortingOrderFor(7, 2), StructureManagerBehaviour.SortingOrderFor(7, 2, 1, 1), "1x1 não muda");
+        }
     }
 }

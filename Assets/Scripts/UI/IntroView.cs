@@ -36,10 +36,21 @@ namespace Drowned.UI
         /// <summary>Toca a introdução e chama <paramref name="onDone"/> quando acabar ou for pulada.</summary>
         public static IntroView Play(Action onDone, IntroConfig config = null)
         {
+            // Uma por vez: um segundo pedido com a introdução na tela não empilha outra (SCRUM-203)
+            if (_current != null) return _current;
+            UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
             var go = new GameObject("Intro");
             var view = go.AddComponent<IntroView>();
+            _current = view;
             view.Begin(new IntroSequence(DefaultSlides(), config), onDone);
             return view;
+        }
+
+        private static IntroView _current;
+
+        private void OnDestroy()
+        {
+            if (_current == this) _current = null;
         }
 
         public IntroSequence Sequence { get; private set; }

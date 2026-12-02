@@ -37,6 +37,7 @@ vão entre aspas duplas.
 | `secondsPerDay` | decimal ≥ 1 | segundos reais por dia simulado na velocidade 1x |
 | `ticksPerDay` | inteiro ≥ 1 | ticks de simulação por dia; produção/consumo por dia são divididos por isso |
 | `daysToCollapse` | inteiro ≥ 1 | dias consecutivos com energia **ou** oxigênio zerados até a derrota |
+| `monumentReserveDays` | decimal ≥ 0 | dias de consumo da cidade que a obra do Monumento deixa no estoque; ela só usa o que passa disso (0 = pode zerar) |
 
 ### Inicial.csv (SCRUM-120)
 
