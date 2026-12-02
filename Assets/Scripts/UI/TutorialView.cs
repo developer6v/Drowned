@@ -7,34 +7,16 @@ using UnityEngine.UI;
 namespace Drowned.UI
 {
     /// <summary>
-    /// Tutorial visual da primeira partida (SCRUM-193, refeito no SCRUM-197 para entender o jogo sem ler):
+    /// Tutorial visual de toda partida nova (SCRUM-193, refeito no SCRUM-197 para entender o jogo sem ler):
     /// cada passo escurece a tela em volta do alvo, desenha uma moldura pulsando e uma seta balançando que aponta
     /// para ele, com uma frase curta num balão ao lado. Os passos avançam fazendo (mover a câmera, clicar na Moradia,
     /// construir, soltar o tempo); só os informativos usam "Próximo". O jogo começa pausado durante o tutorial.
     /// A ordem dos passos e os gatilhos ficam na <see cref="TutorialSequence"/>; as contas de posição, no
     /// <see cref="TutorialLayout"/>. Montado pelo <see cref="HudBuilder"/>, que diz onde fica cada alvo.
-    /// Ao terminar ou pular grava <see cref="DoneKey"/>; "Rever tutorial" nas Opções chama <see cref="ResetDone"/>.
-    /// Não aparece em partida carregada de um save.
+    /// Aparece sempre que um jogo novo começa (SCRUM-202) e pode ser pulado; não aparece em partida carregada de um save.
     /// </summary>
     public sealed class TutorialView : MonoBehaviour
     {
-        // Chave nova no SCRUM-197: quem já tinha feito o tutorial antigo vê o novo uma vez.
-        public const string DoneKey = "drowned.tutorial2.done";
-
-        public static bool IsDone => PlayerPrefs.GetInt(DoneKey, 0) == 1;
-
-        public static void ResetDone()
-        {
-            PlayerPrefs.DeleteKey(DoneKey);
-            PlayerPrefs.Save();
-        }
-
-        private static void MarkDone()
-        {
-            PlayerPrefs.SetInt(DoneKey, 1);
-            PlayerPrefs.Save();
-        }
-
         // Medidas em pixels da resolução de referência
         private const float DimAlpha = 0.62f;
         private const float HolePadding = 10f;
@@ -140,7 +122,7 @@ namespace Drowned.UI
 
             var gm = GameManagerBehaviour.Instance;
             bool fromSave = gm != null && gm.StartedFromSave;
-            if (IsDone || fromSave) return;
+            if (fromSave) return;
 
             Sequence = new TutorialSequence(DefaultSteps(_game));
             Sequence.OnStepChanged += (i, step) => EnterStep(i, step);
@@ -188,7 +170,6 @@ namespace Drowned.UI
 
         private void OnFinished()
         {
-            MarkDone();
             if (_root != null) _root.gameObject.SetActive(false);
             // Pulou antes de soltar o tempo: não deixa o jogo parado sem explicação
             if (_pausedByTutorial && !_game.IsOver && _game.Clock.Speed == GameSpeed.Paused)
