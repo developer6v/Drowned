@@ -21,12 +21,9 @@ namespace Drowned.UI
         public void Show(string message, Color? color = null, float seconds = 3f)
         {
             if (_stack == null) return;
-            var panel = UiKit.Panel(_stack.transform, "Toast", UiTheme.PanelBg);
+            var panel = UiKit.RowPanel(_stack.transform, "Toast", UiTheme.PanelBg, 0f, new RectOffset(16, 16, 8, 8), TextAnchor.MiddleCenter);
             panel.raycastTarget = false;
-            var h = UiKit.Horizontal(panel.transform, "Row", 0f, new RectOffset(16, 16, 8, 8), TextAnchor.MiddleCenter);
-            UiKit.Stretch(h.GetComponent<RectTransform>());
-            var text = UiKit.Label(h.transform, message, UiTheme.FontNormal, color ?? UiTheme.Text, TextAnchor.MiddleCenter);
-            UiKit.FitHeight(panel);
+            var text = UiKit.Label(panel.transform, message, UiTheme.FontNormal, color ?? UiTheme.Text, TextAnchor.MiddleCenter);
             var le = panel.gameObject.AddComponent<LayoutElement>();
             le.preferredWidth = 700f;
             _active.Add((text, Time.unscaledTime + seconds));
@@ -37,7 +34,7 @@ namespace Drowned.UI
             for (int i = _active.Count - 1; i >= 0; i--)
             {
                 if (Time.unscaledTime < _active[i].until) continue;
-                if (_active[i].text != null) Destroy(_active[i].text.transform.parent.parent.gameObject);
+                if (_active[i].text != null) Destroy(_active[i].text.transform.parent.gameObject);
                 _active.RemoveAt(i);
             }
         }

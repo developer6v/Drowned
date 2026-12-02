@@ -342,6 +342,26 @@ namespace Drowned.UI
             return h;
         }
 
+        /// <summary>
+        /// Painel cujo próprio objeto organiza os filhos em linha (SCRUM-201). A altura preferida passa a vir do
+        /// conteúdo, então um layout vertical pai reserva o espaço certo para cada linha de uma lista. Com o layout
+        /// num filho esticado, a altura vinha só da imagem de fundo e as linhas ficavam umas sobre as outras.
+        /// </summary>
+        public static Image RowPanel(Transform parent, string name, Color color, float spacing = 8f, RectOffset padding = null,
+            TextAnchor align = TextAnchor.MiddleLeft)
+        {
+            var img = Panel(parent, name, color);
+            var h = img.gameObject.AddComponent<HorizontalLayoutGroup>();
+            h.spacing = spacing;
+            h.padding = padding ?? new RectOffset(8, 8, 4, 4);
+            h.childAlignment = align;
+            h.childControlWidth = true;
+            h.childControlHeight = true;
+            h.childForceExpandWidth = false;
+            h.childForceExpandHeight = false;
+            return img;
+        }
+
         public static VerticalLayoutGroup Vertical(Transform parent, string name, float spacing = 6f, RectOffset padding = null, TextAnchor align = TextAnchor.UpperLeft)
         {
             var rt = Group(parent, name);
