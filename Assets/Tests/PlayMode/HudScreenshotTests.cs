@@ -122,6 +122,7 @@ namespace Drowned.Tests
 
             var first = game.Research.All[0];
             var second = game.Research.All[1];
+            var third = game.Research.All[2];
             game.Clock.SetSpeed(GameSpeed.Normal);
             Assert.IsTrue(game.Research.StartResearch(first));
             game.Clock.Advance(game.Clock.SecondsPerDay * 0.5f);
@@ -129,6 +130,17 @@ namespace Drowned.Tests
             game.Clock.Advance(game.Clock.SecondsPerDay * 0.5f);
             Assert.Greater(game.Research.PointsIn(first), 0f, "a primeira guardou o progresso");
             Assert.Greater(game.Research.PointsIn(second), 0f);
+
+            // Segundo Laboratório: segunda vaga, duas pesquisas ao mesmo tempo (SCRUM-209)
+            placed = false;
+            for (int x = 0; x < game.Grid.Width && !placed; x++)
+                for (int y = 0; y < game.Grid.Height && !placed; y++)
+                    if (game.Structures.PlaceFree(lab, x, y) != null) placed = true;
+            Assert.IsTrue(placed, "não achou lugar para o segundo Laboratório");
+            Assert.AreEqual(2, game.Research.Slots);
+            Assert.IsTrue(game.Research.StartResearch(third));
+            game.Clock.Advance(game.Clock.SecondsPerDay * 0.5f);
+            Assert.AreEqual(2, game.Research.Active.Count);
 
             var panel = Object.FindAnyObjectByType<ResearchPanelView>();
             panel.Open();

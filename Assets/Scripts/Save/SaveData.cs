@@ -40,6 +40,8 @@ namespace Drowned.Save
             public float storedPoints;
             /// <summary>Pontos investidos em cada tecnologia não concluída (SCRUM-207). Vazio em saves antigos.</summary>
             public List<TechProgress> progress = new List<TechProgress>();
+            /// <summary>Pesquisas em andamento, em ordem (SCRUM-209). Vazio em saves antigos: vale <c>current</c>.</summary>
+            public List<string> active = new List<string>();
         }
 
         [Serializable]

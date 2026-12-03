@@ -52,7 +52,8 @@ namespace Drowned.Save
                     current = game.Research.Current != null ? game.Research.Current.Id : null,
                     currentPoints = game.Research.CurrentPoints,
                     storedPoints = game.Research.StoredPoints,
-                    progress = game.Research.InvestedPoints.Select(p => new SaveData.TechProgress { id = p.Key, points = p.Value }).ToList()
+                    progress = game.Research.InvestedPoints.Select(p => new SaveData.TechProgress { id = p.Key, points = p.Value }).ToList(),
+                    active = game.Research.Active.Select(t => t.Id).ToList()
                 },
                 monument = new SaveData.MonumentSave
                 {
@@ -109,6 +110,9 @@ namespace Drowned.Save
                 if (game.Structures.PlaceFree(structure, s.x, s.y, level) != null) placed++;
                 else Debug.LogWarning($"Save: não foi possível recolocar '{s.id}' em ({s.x},{s.y}).");
             }
+
+            // Só agora há Laboratórios, e com eles as vagas de pesquisa simultânea (SCRUM-209)
+            game.Research.RestoreActive(data.research.active);
 
             game.Population.SetPopulation(Math.Max(0, data.population));
             game.Resources.SetStock(data.stock);

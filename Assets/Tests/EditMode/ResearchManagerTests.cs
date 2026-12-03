@@ -181,6 +181,80 @@ namespace Drowned.Tests
         }
 
         [Test]
+        public void CadaLaboratorioAbreUmaVagaEOsPontosSaoDivididos()
+        {
+            var research = NewManager();
+            Assert.AreEqual(1, research.Slots, "sem laboratório ainda há uma vaga, para os pontos guardados");
+            research.SetSource("lab1", 24f);
+            research.SetSource("lab2", 24f); // 2 pontos por tick no total
+            Assert.AreEqual(2, research.Slots);
+
+            Assert.IsTrue(research.StartResearch(_algae));
+            Assert.IsTrue(research.StartResearch(_modular));
+            Assert.AreEqual(new[] { _algae, _modular }, research.Active.ToArray());
+            for (int i = 0; i < 4; i++) research.Tick();
+            Assert.AreEqual(4f, research.PointsIn(_algae), 1e-4f, "metade para cada uma");
+            Assert.AreEqual(4f, research.PointsIn(_modular), 1e-4f);
+            Assert.AreEqual(_algae.Cost - 4f, research.DaysToFinish(_algae) * 24f, 1e-3f, "1 ponto por tick para ela");
+
+            // vagas cheias: a terceira pausa a mais antiga, que guarda o progresso
+            Assert.IsTrue(research.StartResearch(_reactorTech));
+            Assert.AreEqual(new[] { _modular, _reactorTech }, research.Active.ToArray());
+            Assert.AreEqual(4f, research.PointsIn(_algae), 1e-4f);
+            Assert.IsFalse(research.IsActive(_algae));
+        }
+
+        [Test]
+        public void ComUmaSoPesquisaTodosOsPontosVaoParaElaEOExcedenteParaAOutra()
+        {
+            var research = NewManager();
+            research.SetSource("lab1", 24f);
+            research.SetSource("lab2", 24f);
+            research.StartResearch(_modular);               // custa 24, sozinha recebe 2 por tick
+            for (int i = 0; i < 5; i++) research.Tick();
+            Assert.AreEqual(10f, research.PointsIn(_modular), 1e-4f);
+
+            research.StartResearch(_algae);                 // agora 1 por tick para cada
+            for (int i = 0; i < 14; i++) research.Tick();   // modular: 10 + 14 = 24, conclui
+            Assert.IsTrue(research.IsResearched(_modular));
+            Assert.AreEqual(14f, research.PointsIn(_algae), 1e-4f);
+            research.Tick();                                // sozinha de novo: 2 por tick
+            Assert.AreEqual(16f, research.PointsIn(_algae), 1e-4f);
+        }
+
+        [Test]
+        public void RemoverLaboratorioFechaAVagaEPausaAMaisRecente()
+        {
+            var research = NewManager();
+            research.SetSource("lab1", 24f);
+            research.SetSource("lab2", 24f);
+            research.StartResearch(_algae);
+            research.StartResearch(_modular);
+            research.Tick();
+            research.RemoveSource("lab2");
+            Assert.AreEqual(1, research.Slots);
+            Assert.AreEqual(new[] { _algae }, research.Active.ToArray());
+            Assert.AreEqual(1f, research.PointsIn(_modular), 1e-4f, "pausada com o progresso");
+        }
+
+        [Test]
+        public void RestoreRecolocaAsPesquisasEmAndamento()
+        {
+            var research = NewManager();
+            research.SetSource("lab1", 24f);
+            research.SetSource("lab2", 24f);
+            // Como no save: primeiro o progresso (ainda sem laboratórios), depois as pesquisas em andamento
+            var fresh = NewManager();
+            fresh.Restore(new string[0], "algae", 0f, 0f, new Dictionary<string, float> { { "algae", 5f }, { "modular", 7f } });
+            Assert.AreEqual(new[] { _algae }, fresh.Active.ToArray(), "sem laboratório, só uma vaga");
+
+            research.Restore(new string[0], "algae", 0f, 0f, new Dictionary<string, float> { { "algae", 5f }, { "modular", 7f } });
+            research.RestoreActive(new[] { "algae", "modular", "nao_existe" });
+            Assert.AreEqual(new[] { _algae, _modular }, research.Active.ToArray());
+            Assert.AreEqual(5f, research.PointsIn(_algae), 1e-4f);
+        }
+
+        [Test]
         public void RestoreRecolocaOProgressoDeCadaTecnologia()
         {
             var research = NewManager();
