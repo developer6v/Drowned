@@ -86,6 +86,39 @@ namespace Drowned.World
             }
         }
 
+        private TileBase _overlayTile;
+
+        /// <summary>
+        /// Deixa a camada Buildable (a grade do modo construção) igual ao GridMap: põe o tile onde a célula é
+        /// construível e tira onde não é. Para quando a área construível muda em jogo (compra de terras, SCRUM-212).
+        /// </summary>
+        public void RefreshBuildableTiles()
+        {
+            if (_buildable == null || Map == null) return;
+            if (_overlayTile == null)
+            {
+                foreach (var pos in _buildable.cellBounds.allPositionsWithin)
+                {
+                    _overlayTile = _buildable.GetTile(pos);
+                    if (_overlayTile != null) break;
+                }
+            }
+            if (_overlayTile == null) return;
+            for (int x = 0; x < Map.Width; x++)
+                for (int y = 0; y < Map.Height; y++)
+                    _buildable.SetTile(GridToCell(x, y), Map.IsBuildable(x, y) ? _overlayTile : null);
+        }
+
+        /// <summary>Cor multiplicada no tile de chão de uma célula (branco = normal). Para escurecer terras não compradas.</summary>
+        public void SetGroundShade(int x, int y, Color shade)
+        {
+            if (_ground == null) return;
+            var cell = GridToCell(x, y);
+            if (!_ground.HasTile(cell)) return;
+            _ground.SetTileFlags(cell, TileFlags.None); // por padrão o tile trava a própria cor
+            _ground.SetColor(cell, shade);
+        }
+
         public void SetBuildableOverlayVisible(bool visible)
         {
             if (_buildable == null) return;

@@ -94,6 +94,8 @@ namespace Drowned.UI
             Add<EndScreenView>("EndScreen").Build(root, _game);
 
             // Mensagens rápidas
+            buildBar.OnExpandFailed += missing => Toast.Show($"Recursos insuficientes para expandir. Falta: {BuildBarView.CostText(missing)}", UiTheme.Danger);
+            _game.Land.OnExpanded += _ => Toast.Show("Cúpula ampliada: há mais terreno para construir.", UiTheme.Positive, 4f);
             build.OnBuildFailed += (result, missing) =>
                 Toast.Show(result == BuildResult.InsufficientResources ? $"Recursos insuficientes. Falta: {BuildBarView.CostText(missing)}" : result.Message(), UiTheme.Danger);
             selector.OnActionFailed += (result, missing) =>

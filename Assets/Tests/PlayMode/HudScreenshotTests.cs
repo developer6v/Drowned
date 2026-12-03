@@ -212,6 +212,40 @@ namespace Drowned.Tests
             Capture("evento-oferta.png");
         }
 
+        /// <summary>Compra de terras: cidade na cúpula inicial e depois de expandir, com a grade de construção ligada (SCRUM-212).</summary>
+        [UnityTest]
+        public IEnumerator Print_da_expansao_da_cupula()
+        {
+            var scene = SceneManager.CreateScene("ShotLand");
+            SceneManager.SetActiveScene(scene);
+            yield return null;
+            new GameObject("DemoBootstrap").AddComponent<DemoBootstrap>();
+            for (int i = 0; i < 10; i++) yield return null;
+            var tutorial = Object.FindAnyObjectByType<TutorialView>();
+            if (tutorial != null && tutorial.Sequence != null) tutorial.Sequence.Skip();
+            yield return null;
+
+            var game = GameManagerBehaviour.Instance.Game;
+            Assert.IsTrue(game.Land.HasStages, "etapas de terra vêm da planilha");
+            Assert.AreEqual(0, game.Land.Level);
+            int before = game.Grid.BuildableCount;
+            var cam = Camera.main;
+            cam.orthographicSize = 7.5f;
+            BuildModeController.Instance.Select(game.Rules.FindStructure("housing")); // mostra a grade da área construível
+            yield return new WaitForSecondsRealtime(0.3f);
+            Capture("terras-antes.png");
+
+            Assert.IsFalse(game.Land.TryExpand(out var missing), "sem saldo no começo");
+            Assert.IsFalse(missing.IsZero);
+            game.Resources.Add(game.Land.Next.Cost);
+            Assert.IsTrue(game.Land.TryExpand(out _));
+            Assert.AreEqual(1, game.Land.Level);
+            Assert.Greater(game.Grid.BuildableCount, before, "mais células construíveis");
+            yield return new WaitForSecondsRealtime(0.3f);
+            Capture("terras-depois.png");
+            BuildModeController.Instance.Cancel();
+        }
+
         /// <summary>Painel de especialistas aberto: os 4 em linhas separadas (SCRUM-201).</summary>
         [UnityTest]
         public IEnumerator Print_do_painel_de_especialistas()

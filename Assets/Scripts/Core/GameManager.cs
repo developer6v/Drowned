@@ -34,6 +34,7 @@ namespace Drowned.Core
         public CityLevel City { get; }
         public CollapseMonitor Collapse { get; }
         public GameStats Stats { get; }
+        public LandManager Land { get; }
         public ObjectiveTracker Objectives { get; }
         public EventDirector Events { get; }
 
@@ -44,6 +45,8 @@ namespace Drowned.Core
             Grid = grid ?? throw new ArgumentNullException(nameof(grid));
 
             Resources = new ResourceManager(rules.InitialStock, clock.TicksPerDay);
+            // Antes de tudo que olha o grid: restringe a área construível à etapa inicial das terras (SCRUM-212)
+            Land = new LandManager(Grid, Resources, rules.LandStages);
             Population = new PopulationManager(rules.Population, Resources);
             Structures = new StructureManager(Grid, Resources, Population);
             Specialists = new SpecialistManager(rules.Specialists, Population, Resources, Structures);
@@ -109,6 +112,7 @@ namespace Drowned.Core
                 case ObjectiveType.SpecialistsUnlocked: return Specialists.UnlockedCount;
                 case ObjectiveType.MonumentStage: return Monument.CurrentStageIndex;
                 case ObjectiveType.CityLevel: return City.Level;
+                case ObjectiveType.LandLevel: return Land.Level;
                 default: return 0f;
             }
         }
