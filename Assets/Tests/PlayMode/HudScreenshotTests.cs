@@ -136,6 +136,35 @@ namespace Drowned.Tests
             Capture("pesquisa-andamento.png");
         }
 
+        /// <summary>Obra do Monumento ligada: trabalhadores na borda, soltando faíscas (SCRUM-208).</summary>
+        [UnityTest]
+        public IEnumerator Print_dos_trabalhadores_na_obra()
+        {
+            var scene = SceneManager.CreateScene("ShotWorkers");
+            SceneManager.SetActiveScene(scene);
+            yield return null;
+            new GameObject("DemoBootstrap").AddComponent<DemoBootstrap>();
+            for (int i = 0; i < 10; i++) yield return null;
+            var tutorial = Object.FindAnyObjectByType<TutorialView>();
+            if (tutorial != null && tutorial.Sequence != null) tutorial.Sequence.Skip();
+            yield return null;
+
+            var game = GameManagerBehaviour.Instance.Game;
+            game.Population.SetPopulation(12);
+            game.Resources.Add(new Drowned.Resources.ResourceBundle(500f, 500f, 500f));
+            game.Monument.SetActive(true);
+            game.Clock.SetSpeed(GameSpeed.Fastest);
+            yield return new WaitForSecondsRealtime(9f); // tempo de andarem até o Monumento
+            Assert.IsFalse(game.Monument.DrainPerDay.IsZero, "a obra deveria estar recebendo recursos");
+
+            var cam = Camera.main;
+            var monument = GameObject.Find("Monument");
+            Assert.IsNotNull(monument);
+            cam.transform.position = new Vector3(monument.transform.position.x, monument.transform.position.y, cam.transform.position.z);
+            cam.orthographicSize = 3.2f;
+            Capture("obra-trabalhadores.png");
+        }
+
         /// <summary>Painel de especialistas aberto: os 4 em linhas separadas (SCRUM-201).</summary>
         [UnityTest]
         public IEnumerator Print_do_painel_de_especialistas()

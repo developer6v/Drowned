@@ -12,6 +12,8 @@ namespace Drowned.World
     /// Sprites de <c>Resources/Characters/Inhabitant/Inhabitant_sheet</c>; sem eles, não desenha nada.
     /// Especialistas desbloqueados (SCRUM-152) aparecem nos primeiros mergulhadores com o sprite próprio
     /// (<c>Characters/Specialist_&lt;id&gt;</c>), sem tinta de roupa; sem o sprite, ficam com o visual comum.
+    /// Com a obra do Monumento ligada (SCRUM-208), parte deles vai para a borda do Monumento e fica trabalhando:
+    /// soltam faíscas enquanto a obra recebe recursos e comemoram quando uma etapa termina.
     /// </summary>
     public sealed class InhabitantWalkers : MonoBehaviour
     {
@@ -33,6 +35,12 @@ namespace Drowned.World
             new Color(0.85f, 0.8f, 1f),
         };
 
+        [Header("Obra do Monumento (SCRUM-208)")]
+        [SerializeField, Range(0, 12)] private int _maxWorkers = 6;
+        [SerializeField] private Vector2 _sparkInterval = new Vector2(0.25f, 0.7f);
+        [SerializeField] private Color _sparkColor = new Color(1f, 0.82f, 0.35f, 1f);
+        [SerializeField, Min(0f)] private float _celebrateSeconds = 3f;
+
         private const float Scale = 1f;
 
         private GameManager _game;
@@ -42,6 +50,15 @@ namespace Drowned.World
         private int _appliedSpecialists = -1;
         private readonly List<Walker> _walkers = new List<Walker>();
         private System.Random _rng = new System.Random(11);
+
+        // Pegada do Monumento no grid; sem ela ninguém trabalha
+        private bool _hasSite;
+        private int _siteX, _siteY, _siteSize;
+        private Vector3 _siteCenter;
+        private float _celebrateUntil;
+        private readonly List<(Transform t, SpriteRenderer r, float born, float life, Vector3 velocity)> _sparks =
+            new List<(Transform, SpriteRenderer, float, float, Vector3)>();
+        private static Sprite _sparkSprite;
 
         private sealed class Walker
         {
@@ -56,11 +73,25 @@ namespace Drowned.World
             public float WaitUntil;
             public int Facing;
             public float Phase;
+            /// <summary>Escalado para a obra do Monumento.</summary>
+            public bool Worker;
+            /// <summary>Já chegou ao posto na borda do Monumento.</summary>
+            public bool AtWork;
+            public float NextSpark;
         }
 
         public void Configure(TilemapMapBehaviour map)
         {
             _map = map;
+        }
+
+        /// <summary>Diz onde fica o Monumento no grid (âncora e lado), para os trabalhadores da obra. Chame antes do Start.</summary>
+        public void ConfigureWorkSite(int x, int y, int size)
+        {
+            _hasSite = size > 0;
+            _siteX = x;
+            _siteY = y;
+            _siteSize = size;
         }
 
         private void Start()
@@ -78,14 +109,23 @@ namespace Drowned.World
             }
             _game.Population.OnPopulationChanged += HandlePopulationChanged;
             _game.Structures.OnStructureBuilt += HandleStructureBuilt;
+            _game.Monument.OnStageCompleted += HandleStageCompleted;
+            if (_hasSite)
+                _siteCenter = (_map.GridToWorldCenter(_siteX, _siteY) + _map.GridToWorldCenter(_siteX + _siteSize - 1, _siteY + _siteSize - 1)) * 0.5f;
             Sync();
         }
+
+        private void HandleStageCompleted(int _) => _celebrateUntil = Time.time + _celebrateSeconds;
 
         private void OnDestroy()
         {
             if (_game == null) return;
             _game.Population.OnPopulationChanged -= HandlePopulationChanged;
             _game.Structures.OnStructureBuilt -= HandleStructureBuilt;
+            _game.Monument.OnStageCompleted -= HandleStageCompleted;
+            foreach (var s in _sparks)
+                if (s.t != null) Destroy(s.t.gameObject);
+            _sparks.Clear();
         }
 
         private void HandlePopulationChanged(int _) => Sync();
@@ -225,12 +265,102 @@ namespace Drowned.World
         {
             w.Path.Clear();
             w.Replan = false;
+            w.AtWork = false;
             var here = _map.WorldToGrid(w.Position);
+            if (w.Worker && TryGoToWork(w, here)) return;
             for (int tries = 0; tries < 4; tries++)
             {
                 if (!RandomCell(out var target)) continue;
                 if (TryRoute(w, here, target)) return;
             }
+        }
+
+        /// <summary>Manda o trabalhador para um posto livre na borda do Monumento. Falso se não há posto alcançável.</summary>
+        private bool TryGoToWork(Walker w, Vector2Int here)
+        {
+            var posts = InhabitantMath.RingCells(_map.Map, _siteX, _siteY, _siteSize, _siteSize);
+            if (posts.Count == 0) return false;
+            if (posts.Contains((here.x, here.y)))
+            {
+                w.AtWork = true;
+                return true;
+            }
+            for (int tries = 0; tries < 4; tries++)
+                if (TryRoute(w, here, posts[_rng.Next(posts.Count)])) return true;
+            return false;
+        }
+
+        /// <summary>Escala ou dispensa trabalhadores conforme a obra: os últimos da lista (os primeiros são os especialistas).</summary>
+        private void UpdateWorkers()
+        {
+            bool active = _hasSite && !_game.IsOver && _game.Monument.IsActive;
+            int wanted = InhabitantMath.WorkerCount(_walkers.Count, active, _maxWorkers);
+            for (int i = 0; i < _walkers.Count; i++)
+            {
+                var w = _walkers[i];
+                bool worker = i >= _walkers.Count - wanted;
+                if (w.Worker == worker) continue;
+                w.Worker = worker;
+                w.AtWork = false;
+                w.Path.Clear();
+                w.WaitUntil = 0f; // sai na hora, para o posto ou de volta para a cidade
+            }
+        }
+
+        private void SpawnSpark(Walker w)
+        {
+            if (_sparkSprite == null) _sparkSprite = MakeSparkSprite();
+            var go = new GameObject("Spark");
+            go.transform.SetParent(transform, false);
+            Vector3 toSite = (_siteCenter - w.Position).normalized;
+            go.transform.position = w.Position + toSite * 0.22f + new Vector3(0f, 0.3f, 0f);
+            float size = Mathf.Lerp(0.05f, 0.1f, (float)_rng.NextDouble());
+            go.transform.localScale = new Vector3(size, size, 1f);
+            var r = go.AddComponent<SpriteRenderer>();
+            r.sprite = _sparkSprite;
+            r.color = _sparkColor;
+            r.sortingOrder = w.Renderer.sortingOrder + 1;
+            var velocity = new Vector3(((float)_rng.NextDouble() - 0.5f) * 0.9f, 0.5f + (float)_rng.NextDouble() * 0.6f, 0f);
+            _sparks.Add((go.transform, r, Time.time, Mathf.Lerp(0.35f, 0.6f, (float)_rng.NextDouble()), velocity));
+        }
+
+        private void UpdateSparks(float now)
+        {
+            float dt = Time.deltaTime;
+            for (int i = _sparks.Count - 1; i >= 0; i--)
+            {
+                var s = _sparks[i];
+                float age = (now - s.born) / s.life;
+                if (s.t == null || age >= 1f)
+                {
+                    if (s.t != null) Destroy(s.t.gameObject);
+                    _sparks.RemoveAt(i);
+                    continue;
+                }
+                s.velocity += new Vector3(0f, -1.8f * dt, 0f); // caem um pouco, como faísca de solda
+                s.t.position += s.velocity * dt;
+                _sparks[i] = s;
+                var c = _sparkColor;
+                c.a *= 1f - age;
+                s.r.color = c;
+            }
+        }
+
+        private static Sprite MakeSparkSprite()
+        {
+            const int size = 12;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
+            float c = size / 2f;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(c, c)) / c;
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(1f - d * d)));
+                }
+            tex.Apply(false, true);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+            sprite.hideFlags = HideFlags.DontSave;
+            return sprite;
         }
 
         /// <summary>Refaz a rota até o mesmo destino final; se não der mais, escolhe outro.</summary>
@@ -272,6 +402,9 @@ namespace Drowned.World
             float mult = _game.IsOver ? 0f : _game.Clock.Speed.Multiplier();
             float dt = Time.deltaTime * mult;
             float now = Time.time;
+            UpdateWorkers();
+            bool building = _hasSite && !_game.Monument.DrainPerDay.IsZero; // a obra está de fato recebendo recursos
+            bool celebrating = now < _celebrateUntil;
 
             foreach (var w in _walkers)
             {
@@ -282,7 +415,8 @@ namespace Drowned.World
                 {
                     if (w.Path.Count == 0)
                     {
-                        PlanNewTrip(w);
+                        // Quem está no posto fica; os outros escolhem a próxima volta
+                        if (!(w.Worker && w.AtWork)) PlanNewTrip(w);
                     }
                     else
                     {
@@ -294,9 +428,12 @@ namespace Drowned.World
                         {
                             w.Position = next;
                             w.Path.Dequeue();
-                            // Chegou ao destino final: descansa um pouco antes da próxima volta
+                            // Chegou ao destino final: o trabalhador assume o posto; os outros descansam um pouco
                             if (w.Path.Count == 0)
-                                w.WaitUntil = now + Mathf.Lerp(_pauseAtTarget.x, _pauseAtTarget.y, (float)_rng.NextDouble()) / Mathf.Max(1f, mult);
+                            {
+                                if (w.Worker) w.AtWork = true;
+                                else w.WaitUntil = now + Mathf.Lerp(_pauseAtTarget.x, _pauseAtTarget.y, (float)_rng.NextDouble()) / Mathf.Max(1f, mult);
+                            }
                         }
                         else
                         {
@@ -308,11 +445,27 @@ namespace Drowned.World
                 }
 
                 float bob = moving ? InhabitantMath.StepBob(now * mult, w.Phase, 2.2f, 0.035f) : 0f;
+                if (w.Worker && w.AtWork && !moving)
+                {
+                    Vector3 toSite = _siteCenter - w.Position;
+                    w.Facing = InhabitantMath.DirectionIndex(toSite.x, toSite.y, w.Facing);
+                    if (celebrating) bob = Mathf.Abs(Mathf.Sin((now + w.Phase) * 9f)) * 0.16f;       // pulinhos
+                    else if (building && dt > 0f)
+                    {
+                        bob = InhabitantMath.StepBob(now * mult, w.Phase, 3.2f, 0.05f);              // martelando
+                        if (now >= w.NextSpark)
+                        {
+                            SpawnSpark(w);
+                            w.NextSpark = now + Mathf.Lerp(_sparkInterval.x, _sparkInterval.y, (float)_rng.NextDouble()) / Mathf.Max(1f, mult);
+                        }
+                    }
+                }
                 w.Renderer.transform.position = w.Position + new Vector3(0f, bob, 0f);
                 w.Renderer.sprite = (w.Sheet ?? _facing)[w.Facing];
                 var cell = _map.WorldToGrid(w.Position);
                 w.Renderer.sortingOrder = StructureManagerBehaviour.WalkerSortingOrderFor(cell.x, cell.y);
             }
+            UpdateSparks(now);
         }
     }
 }
