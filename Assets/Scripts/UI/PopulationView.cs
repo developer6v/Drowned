@@ -22,6 +22,11 @@ namespace Drowned.UI
             _population = UiKit.Label(col.transform, "", UiTheme.FontLarge, UiTheme.Text, TextAnchor.MiddleLeft, FontStyle.Bold);
             _level = UiKit.Label(col.transform, "", UiTheme.FontSmall, UiTheme.TextMuted);
             _next = UiKit.Label(col.transform, "", UiTheme.FontSmall, UiTheme.TextMuted);
+            HelpHint.CreateAtCorner(panel.transform,
+                "Habitantes / vagas de moradia.\n\n" +
+                "A população cresce a cada dia em que há vaga livre e energia, oxigênio e alimento acima de zero. " +
+                "Em âmbar, as vagas acabaram: construa ou melhore Moradias.\n\n" +
+                "Mais habitantes consomem mais, mas liberam especialistas e as etapas do Monumento.");
 
             game.Population.OnPopulationChanged += _ => Refresh();
             game.Population.OnHousingCapacityChanged += _ => Refresh();

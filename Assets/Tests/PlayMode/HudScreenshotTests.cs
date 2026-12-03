@@ -108,6 +108,35 @@ namespace Drowned.Tests
             Capture("painel-especialistas.png");
         }
 
+        /// <summary>Ícones "?" na HUD e o balão de um deles aberto (SCRUM-204).</summary>
+        [UnityTest]
+        public IEnumerator Print_da_ajuda()
+        {
+            var scene = SceneManager.CreateScene("ShotHelp");
+            SceneManager.SetActiveScene(scene);
+            yield return null;
+            new GameObject("DemoBootstrap").AddComponent<DemoBootstrap>();
+            for (int i = 0; i < 10; i++) yield return null;
+            var tutorial = Object.FindAnyObjectByType<TutorialView>();
+            if (tutorial != null && tutorial.Sequence != null) tutorial.Sequence.Skip();
+            yield return null;
+
+            var hints = Object.FindObjectsByType<HelpHint>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            Assert.GreaterOrEqual(hints.Length, 7, "um \"?\" por ponto da HUD");
+            HelpHint construction = null;
+            foreach (var h in hints)
+            {
+                Assert.IsFalse(string.IsNullOrEmpty(h.Message), "ícone de ajuda sem texto");
+                if (h.Message.Contains("Câmera")) construction = h;
+            }
+            Assert.IsNotNull(construction, "sem ajuda da barra de construção");
+            // Prints passam o canvas para Screen Space Camera dentro de Capture; abre o balão depois disso
+            Capture("ajuda-icones.png");
+            construction.Show();
+            yield return null;
+            Capture("ajuda-balao.png");
+        }
+
         [UnityTest]
         public IEnumerator Print_do_menu_principal()
         {

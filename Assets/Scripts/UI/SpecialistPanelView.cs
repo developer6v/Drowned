@@ -34,6 +34,10 @@ namespace Drowned.UI
             UiKit.Stretch(col.GetComponent<RectTransform>());
             var top = UiKit.Horizontal(col.transform, "Top", 8f, new RectOffset(0, 0, 0, 0));
             UiKit.Label(top.transform, "Especialistas", UiTheme.FontLarge, UiTheme.Text, TextAnchor.MiddleLeft, FontStyle.Bold);
+            HelpHint.Create(top.transform,
+                "Especialistas chegam sozinhos quando a população atinge o número indicado, e o bônus de cada um " +
+                "vale pelo resto da partida.\n\n" +
+                "Para chegar lá, abra vagas com Moradias e mantenha os três recursos acima de zero.");
             var sp = UiKit.Group(top.transform, "Spacer");
             UiKit.Size(sp, flexibleWidth: 1f);
             UiKit.Size(UiKit.Button(top.transform, "Fechar", Close, UiTheme.FontSmall), width: 100f, height: 36f);
