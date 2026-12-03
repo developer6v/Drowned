@@ -45,7 +45,7 @@ MonoBehaviour:
     level: 1
   _population:
     _initialPopulation: 5
-    _growthPerDay: 1
+    _growthPerDay: 2
     _starvationLossPerDay: 1
     _minimumPopulation: 1
     _consumptionPerCapitaPerDay:

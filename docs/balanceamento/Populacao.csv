@@ -1,5 +1,5 @@
 Chave;Parametro;Valor;Unidade;Justificativa
-growthPerDay;Crescimento por dia com recursos e moradia;1;habitantes/dia;Proposta SCRUM-132
+growthPerDay;Crescimento por dia com recursos e moradia;2;habitantes/dia;SCRUM-210: com 1 por dia eram 25 dias de espera ate os 30 habitantes da ultima etapa
 starvationLossPerDay;Perda por dia com alimento zerado;1;habitantes/dia;Fome reduz devagar; colapso e por energia/oxigenio
 minimumPopulation;Populacao minima (nunca abaixo);1;habitantes;A cidade nunca fica vazia
 consumptionEnergy;Consumo de energia por habitante por dia;1;unidades/dia;Proposta SCRUM-133
