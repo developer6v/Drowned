@@ -20,9 +20,9 @@ MonoBehaviour:
       _oxygen: 200
       _food: 150
     _contributionPerDay:
-      _energy: 30
-      _oxygen: 20
-      _food: 15
+      _energy: 50
+      _oxygen: 35
+      _food: 25
     _minPopulation: 10
     _requiredSpecialistIds: []
     _requiredTechnologyIds: []
@@ -33,9 +33,9 @@ MonoBehaviour:
       _oxygen: 400
       _food: 300
     _contributionPerDay:
-      _energy: 50
-      _oxygen: 35
-      _food: 25
+      _energy: 100
+      _oxygen: 70
+      _food: 50
     _minPopulation: 15
     _requiredSpecialistIds:
     - engineer
@@ -48,9 +48,9 @@ MonoBehaviour:
       _oxygen: 700
       _food: 500
     _contributionPerDay:
-      _energy: 80
-      _oxygen: 60
-      _food: 40
+      _energy: 170
+      _oxygen: 120
+      _food: 85
     _minPopulation: 25
     _requiredSpecialistIds:
     - engineer
@@ -65,9 +65,9 @@ MonoBehaviour:
       _oxygen: 1000
       _food: 800
     _contributionPerDay:
-      _energy: 120
-      _oxygen: 80
-      _food: 60
+      _energy: 250
+      _oxygen: 170
+      _food: 135
     _minPopulation: 30
     _requiredSpecialistIds:
     - engineer
