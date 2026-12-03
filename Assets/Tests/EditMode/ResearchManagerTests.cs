@@ -143,7 +143,7 @@ namespace Drowned.Tests
         }
 
         [Test]
-        public void CancelarDevolvePontosParaOBanco()
+        public void PausarMantemOsPontosNaTecnologia()
         {
             var research = NewManager();
             research.SetSource("lab", 24f);
@@ -151,7 +151,43 @@ namespace Drowned.Tests
             for (int i = 0; i < 10; i++) research.Tick();
             research.Cancel();
             Assert.IsNull(research.Current);
-            Assert.AreEqual(10f, research.StoredPoints, 1e-4f);
+            Assert.AreEqual(0f, research.StoredPoints, 1e-4f, "os pontos ficam na tecnologia, não voltam para o banco");
+            Assert.AreEqual(10f, research.PointsIn(_algae), 1e-4f);
+            Assert.AreEqual(10f / _algae.Cost, research.ProgressOf(_algae), 1e-4f);
+
+            Assert.IsTrue(research.StartResearch(_algae));
+            Assert.AreEqual(10f, research.CurrentPoints, 1e-4f, "retoma de onde parou");
+        }
+
+        [Test]
+        public void TrocarDePesquisaGuardaOProgressoDeCadaUma()
+        {
+            var research = NewManager();
+            research.SetSource("lab", 24f); // 1 ponto por tick
+            research.StartResearch(_algae);
+            for (int i = 0; i < 5; i++) research.Tick();
+            Assert.IsTrue(research.StartResearch(_modular), "trocar com outra em andamento");
+            for (int i = 0; i < 3; i++) research.Tick();
+
+            Assert.AreEqual(_modular, research.Current);
+            Assert.AreEqual(5f, research.PointsIn(_algae), 1e-4f, "a anterior não some");
+            Assert.AreEqual(3f, research.PointsIn(_modular), 1e-4f);
+            Assert.AreEqual(0f, research.StoredPoints, 1e-4f);
+
+            research.StartResearch(_algae);
+            research.Tick();
+            Assert.AreEqual(6f, research.PointsIn(_algae), 1e-4f);
+            Assert.AreEqual(3f, research.PointsIn(_modular), 1e-4f);
+        }
+
+        [Test]
+        public void RestoreRecolocaOProgressoDeCadaTecnologia()
+        {
+            var research = NewManager();
+            research.Restore(new string[0], "algae", 12f, 3f, new Dictionary<string, float> { { "algae", 12f }, { "modular", 7f }, { "nao_existe", 9f } });
+            Assert.AreEqual(12f, research.CurrentPoints, 1e-4f);
+            Assert.AreEqual(7f, research.PointsIn(_modular), 1e-4f);
+            Assert.AreEqual(2, research.InvestedPoints.Count, "id desconhecido é ignorado");
         }
 
         [Test]

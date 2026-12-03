@@ -10,6 +10,7 @@ Registro do que foi corrigido na sessão de 02/12/2026: o que o jogador via, o q
 | [SCRUM-204](https://drowned-cg.atlassian.net/browse/SCRUM-204) | Ícones de ajuda "?" na HUD | #44 |
 | [SCRUM-205](https://drowned-cg.atlassian.net/browse/SCRUM-205) | Introdução em toda partida nova | #45 |
 | [SCRUM-206](https://drowned-cg.atlassian.net/browse/SCRUM-206) | Música de fundo de teste | #46 |
+| [SCRUM-207](https://drowned-cg.atlassian.net/browse/SCRUM-207) | Pesquisa: progresso por tecnologia e painel mais claro | #47 |
 
 ## Como foi conferido
 
@@ -142,6 +143,28 @@ A introdução em 5 quadros só tocava na primeira vez que se clicava em "Jogar"
 - **Volume:** o controle "Ambiente" das Opções virou "Música" e vale para os dois; o ambiente fica mais baixo que a música.
 - **Limite:** a música recomeça do início ao passar do menu para a partida, porque cada cena cria o seu `AudioManager`.
 - **Conferido:** duração, canais e ausência de salto na emenda do loop foram medidos pelo script. Ninguém ouviu ainda: se agrada, é teste de ouvido.
+
+## SCRUM-207: pesquisa que não anda e pesquisa que "some"
+
+**Relato jogando a build:** "clico em pesquisar e a barra de progresso não progride e quando eu clico em outro, a anterior simplesmente some". O aviso no topo do painel (item 4 da SCRUM-203) não bastou.
+
+Havia três situações por trás disso:
+
+| Situação | Antes | Agora |
+|---|---|---|
+| Sem Laboratório | o clique era aceito e a barra ficava parada | o botão fica desabilitado com "Sem laboratório", e o topo diz onde construir |
+| Tempo pausado (o tutorial começa pausado) | a barra ficava parada sem explicação | o topo avisa que a pesquisa só avança com o tempo andando |
+| Trocar de tecnologia | os pontos da anterior iam para "Guardados" e entravam na nova; a barra dela zerava | cada tecnologia guarda o próprio progresso: a barra fica onde parou e o botão vira "Continuar" |
+
+Também mudou:
+- A linha com progresso mostra os pontos ("10 / 50 pts") e, na que está em andamento, a previsão em dias.
+- A barra de progresso ficou mais alta e em âmbar.
+- O botão da tecnologia em andamento passou de "Cancelar" para "Pausar", que é o que ele faz agora.
+- Continua valendo uma tecnologia em andamento por vez.
+
+**Código:** `ResearchManager` guarda os pontos por tecnologia (`PointsIn`, `ProgressOf`, `InvestedPoints`, `DaysToFinishCurrent`); `Cancel()` passou a pausar sem devolver os pontos ao banco. O save ganhou a lista `research.progress`; saves antigos, que só tinham a tecnologia atual, continuam carregando. Painel em `ResearchPanelView`.
+
+**Conferido:** três testes novos em `ResearchManagerTests` (pausar, trocar, restaurar) e dois prints: `pesquisa.png` (sem Laboratório) e `pesquisa-andamento.png` (uma pausada, outra em andamento).
 
 ## O que ficou de fora
 
