@@ -115,6 +115,32 @@ namespace Drowned.Tests
         }
 
         [Test]
+        public void Trabalhadores_da_obra_sao_um_terco_com_piso_e_teto()
+        {
+            Assert.AreEqual(0, InhabitantMath.WorkerCount(12, siteActive: false, max: 6), "obra parada");
+            Assert.AreEqual(0, InhabitantMath.WorkerCount(0, true, 6), "ninguém na cidade");
+            Assert.AreEqual(1, InhabitantMath.WorkerCount(2, true, 6), "pelo menos um");
+            Assert.AreEqual(4, InhabitantMath.WorkerCount(12, true, 6));
+            Assert.AreEqual(6, InhabitantMath.WorkerCount(24, true, 6), "teto");
+        }
+
+        [Test]
+        public void Postos_da_obra_sao_as_celulas_livres_em_volta_da_pegada()
+        {
+            var g = new GridMap(8, 8);
+            g.SetBuildableRect(0, 0, 8, 8, true);
+            g.SetBuildableRect(3, 3, 2, 2, false);        // Monumento 2x2 em (3,3): não é andável
+            var ring = InhabitantMath.RingCells(g, 3, 3, 2, 2);
+            Assert.AreEqual(12, ring.Count, "4x4 menos o miolo 2x2");
+            Assert.IsFalse(ring.Contains((3, 3)));
+            Assert.IsTrue(ring.Contains((2, 2)));
+            Assert.IsTrue(ring.Contains((5, 5)));
+
+            g.Place(2, 2);                                // construíram num dos postos
+            Assert.AreEqual(11, InhabitantMath.RingCells(g, 3, 3, 2, 2).Count);
+        }
+
+        [Test]
         public void Pegada_grande_fica_atras_de_quem_esta_colado_na_frente()
         {
             // Monumento 4x4 com âncora em (10,10) ocupa x e y de 10 a 13 (SCRUM-203)

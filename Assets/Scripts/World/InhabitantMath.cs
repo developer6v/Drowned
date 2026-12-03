@@ -36,6 +36,31 @@ namespace Drowned.World
         public static bool IsWalkable(GridMap grid, int x, int y) => grid.IsBuildable(x, y) && !grid.IsOccupied(x, y);
 
         /// <summary>
+        /// Quantos mergulhadores trabalham na obra (SCRUM-208): nenhum com a obra parada; senão um terço dos que
+        /// andam pela cidade, pelo menos 1 (se houver alguém) e no máximo <paramref name="max"/>.
+        /// </summary>
+        public static int WorkerCount(int walkers, bool siteActive, int max)
+        {
+            if (!siteActive || walkers <= 0 || max <= 0) return 0;
+            return Math.Max(1, Math.Min(max, walkers / 3));
+        }
+
+        /// <summary>
+        /// Células andáveis encostadas numa pegada (lados e cantos): os postos de trabalho em volta do Monumento.
+        /// </summary>
+        public static List<(int x, int y)> RingCells(GridMap grid, int x, int y, int width, int height)
+        {
+            var cells = new List<(int x, int y)>();
+            for (int cx = x - 1; cx <= x + width; cx++)
+                for (int cy = y - 1; cy <= y + height; cy++)
+                {
+                    bool inside = cx >= x && cx < x + width && cy >= y && cy < y + height;
+                    if (!inside && IsWalkable(grid, cx, cy)) cells.Add((cx, cy));
+                }
+            return cells;
+        }
+
+        /// <summary>
         /// Caminho mais curto em grade (4 vizinhos, BFS) de (fx, fy) até (tx, ty), andando só por células livres,
         /// para os habitantes contornarem as construções (SCRUM-199). A lista começa no primeiro passo depois da
         /// origem e termina no destino; vazia se já está lá. A origem pode estar bloqueada (estrutura construída em

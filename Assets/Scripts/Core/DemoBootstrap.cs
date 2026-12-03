@@ -128,7 +128,10 @@ namespace Drowned.Core
             }
 
             // 7a. Habitantes andando entre as estruturas (SCRUM-126/139)
-            new GameObject("Inhabitants").AddComponent<InhabitantWalkers>().Configure(map);
+            var walkers = new GameObject("Inhabitants").AddComponent<InhabitantWalkers>();
+            walkers.Configure(map);
+            if (gm.Game.Monument.StageCount > 0)
+                walkers.ConfigureWorkSite(_mapWidth / 2 - _monumentSize / 2, _mapHeight / 2 - _monumentSize / 2, _monumentSize);
 
             // 7b. Decoração nas células não construíveis, longe do Monumento (SCRUM-183)
             int dmx = _mapWidth / 2 - _monumentSize / 2, dmy = _mapHeight / 2 - _monumentSize / 2;
