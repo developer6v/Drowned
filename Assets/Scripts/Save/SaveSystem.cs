@@ -51,7 +51,8 @@ namespace Drowned.Save
                     researched = game.Research.Researched.Select(t => t.Id).ToList(),
                     current = game.Research.Current != null ? game.Research.Current.Id : null,
                     currentPoints = game.Research.CurrentPoints,
-                    storedPoints = game.Research.StoredPoints
+                    storedPoints = game.Research.StoredPoints,
+                    progress = game.Research.InvestedPoints.Select(p => new SaveData.TechProgress { id = p.Key, points = p.Value }).ToList()
                 },
                 monument = new SaveData.MonumentSave
                 {
@@ -91,7 +92,8 @@ namespace Drowned.Save
             foreach (int id in game.Structures.Instances.Select(i => i.Id).ToList()) game.Structures.Remove(id);
 
             // Bônus primeiro, para moradia e produção já saírem multiplicados.
-            game.Research.Restore(data.research.researched ?? new List<string>(), data.research.current, data.research.currentPoints, data.research.storedPoints);
+            game.Research.Restore(data.research.researched ?? new List<string>(), data.research.current, data.research.currentPoints, data.research.storedPoints,
+                (data.research.progress ?? new List<SaveData.TechProgress>()).Select(p => new KeyValuePair<string, float>(p.id, p.points)));
             game.Specialists.Restore(data.specialists ?? new List<string>());
 
             int placed = 0;

@@ -38,6 +38,15 @@ namespace Drowned.Save
             public string current;
             public float currentPoints;
             public float storedPoints;
+            /// <summary>Pontos investidos em cada tecnologia não concluída (SCRUM-207). Vazio em saves antigos.</summary>
+            public List<TechProgress> progress = new List<TechProgress>();
+        }
+
+        [Serializable]
+        public class TechProgress
+        {
+            public string id;
+            public float points;
         }
 
         [Serializable]

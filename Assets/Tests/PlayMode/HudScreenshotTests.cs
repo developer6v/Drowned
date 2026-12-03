@@ -2,6 +2,7 @@ using System.Collections;
 using System.IO;
 using Drowned.Core;
 using Drowned.UI;
+using Drowned.World;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -90,6 +91,49 @@ namespace Drowned.Tests
             panel.Open();
             yield return new WaitForSecondsRealtime(0.5f); // layout e fade de cor dos botões
             Capture("pesquisa.png");
+        }
+
+        /// <summary>
+        /// Pesquisa com Laboratório: uma tecnologia pausada com a barra onde parou, outra em andamento com pontos
+        /// e previsão (SCRUM-207).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Print_da_pesquisa_em_andamento()
+        {
+            var scene = SceneManager.CreateScene("ShotResearchRunning");
+            SceneManager.SetActiveScene(scene);
+            yield return null;
+            new GameObject("DemoBootstrap").AddComponent<DemoBootstrap>();
+            for (int i = 0; i < 10; i++) yield return null;
+            var tutorial = Object.FindAnyObjectByType<TutorialView>();
+            if (tutorial != null && tutorial.Sequence != null) tutorial.Sequence.Skip();
+            yield return null;
+
+            var game = GameManagerBehaviour.Instance.Game;
+            var lab = game.Rules.FindStructure("lab");
+            Assert.IsNotNull(lab, "sem Laboratório nas regras");
+            bool placed = false;
+            for (int x = 0; x < game.Grid.Width && !placed; x++)
+                for (int y = 0; y < game.Grid.Height && !placed; y++)
+                    if (game.Structures.CanBuild(lab, x, y, out _) != BuildResult.InvalidPosition && game.Structures.PlaceFree(lab, x, y) != null)
+                        placed = true;
+            Assert.IsTrue(placed, "não achou lugar para o Laboratório");
+            Assert.Greater(game.Research.PointsPerDay, 0f);
+
+            var first = game.Research.All[0];
+            var second = game.Research.All[1];
+            game.Clock.SetSpeed(GameSpeed.Normal);
+            Assert.IsTrue(game.Research.StartResearch(first));
+            game.Clock.Advance(game.Clock.SecondsPerDay * 0.5f);
+            Assert.IsTrue(game.Research.StartResearch(second));
+            game.Clock.Advance(game.Clock.SecondsPerDay * 0.5f);
+            Assert.Greater(game.Research.PointsIn(first), 0f, "a primeira guardou o progresso");
+            Assert.Greater(game.Research.PointsIn(second), 0f);
+
+            var panel = Object.FindAnyObjectByType<ResearchPanelView>();
+            panel.Open();
+            yield return new WaitForSecondsRealtime(0.5f);
+            Capture("pesquisa-andamento.png");
         }
 
         /// <summary>Painel de especialistas aberto: os 4 em linhas separadas (SCRUM-201).</summary>

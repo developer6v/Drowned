@@ -40,8 +40,9 @@ namespace Drowned.UI
             UiKit.Label(top.transform, "Pesquisa", UiTheme.FontLarge, UiTheme.Text, TextAnchor.MiddleLeft, FontStyle.Bold);
             HelpHint.Create(top.transform,
                 "Laboratórios geram pontos de pesquisa por dia. Sem Laboratório, nada avança.\n\n" +
-                "Escolha uma tecnologia e os pontos vão para ela até completar. É uma por vez: ao trocar ou " +
-                "cancelar, os pontos já investidos ficam guardados para a próxima.\n\n" +
+                "Escolha uma tecnologia e os pontos vão para ela até completar. Só uma avança por vez: ao trocar " +
+                "ou pausar, cada uma guarda o próprio progresso e continua de onde parou.\n\n" +
+                "A pesquisa só avança com o tempo andando.\n\n" +
                 "\"Bloqueada\" precisa de outra tecnologia antes (veja \"Requer\").");
             var sp = UiKit.Group(top.transform, "Spacer");
             UiKit.Size(sp, flexibleWidth: 1f);
@@ -81,7 +82,7 @@ namespace Drowned.UI
                 UiKit.Size(textCol, flexibleWidth: 1f);
                 var title = UiKit.Label(textCol.transform, "", UiTheme.FontNormal, UiTheme.Text, TextAnchor.MiddleLeft, FontStyle.Bold);
                 var info = UiKit.Label(textCol.transform, "", UiTheme.FontSmall, UiTheme.TextMuted);
-                var fill = UiKit.ProgressBar(textCol.transform, 6f);
+                var fill = UiKit.ProgressBar(textCol.transform, 10f, UiTheme.Amber);
 
                 var btn = UiKit.Button(rowH.transform, "", () => OnRowClick(t), UiTheme.FontSmall);
                 UiKit.Size(btn, width: 130f, height: 40f);
@@ -92,7 +93,9 @@ namespace Drowned.UI
 
             game.Research.OnResearched += _ => Refresh();
             game.Research.OnCurrentChanged += _ => Refresh();
-            game.Research.OnProgressChanged += _ => RefreshProgress();
+            game.Research.OnProgressChanged += _ => Refresh();
+            game.Research.OnRatesChanged += Refresh;
+            game.Clock.OnSpeedChanged += _ => RefreshHeader();
             game.Research.OnRatesChanged += RefreshHeader;
             game.Research.OnStoredPointsChanged += RefreshHeader;
             Refresh();
@@ -121,16 +124,20 @@ namespace Drowned.UI
             var r = _game.Research;
             // Sem laboratório a barra de progresso nunca anda: dizer isso em vez de só mostrar "0 pontos/dia" (SCRUM-203)
             bool noSource = r.PointsPerDay <= 0f;
+            // Pesquisa escolhida e relógio parado: é o outro jeito de a barra "não andar" (SCRUM-207)
+            bool waitingClock = !noSource && r.Current != null && _game.Clock.IsPaused && !_game.IsOver;
             _header.text = noSource
-                ? $"Sem Laboratório: construa um para gerar pontos de pesquisa.   Guardados: {r.StoredPoints:0}"
-                : $"{r.EffectivePointsPerDay:0.#} pontos/dia  (x{r.SpeedMultiplier:0.##})   Guardados: {r.StoredPoints:0}";
-            _header.color = noSource ? UiTheme.Amber : UiTheme.TextMuted;
+                ? $"Sem Laboratório: construa um (barra de baixo, em Pesquisa) para gerar pontos.   Guardados: {r.StoredPoints:0}"
+                : waitingClock
+                    ? "O tempo está pausado: a pesquisa só avança com o tempo andando (1x, 2x ou 3x)."
+                    : $"{r.EffectivePointsPerDay:0.#} pontos/dia  (x{r.SpeedMultiplier:0.##})   Guardados: {r.StoredPoints:0}";
+            _header.color = noSource || waitingClock ? UiTheme.Amber : UiTheme.TextMuted;
         }
 
         private void RefreshProgress()
         {
             var r = _game.Research;
-            foreach (var row in _rows) row.Fill.fillAmount = row.Tech == r.Current ? r.Progress : r.IsResearched(row.Tech) ? 1f : 0f;
+            foreach (var row in _rows) row.Fill.fillAmount = r.ProgressOf(row.Tech);
         }
 
         private void Refresh()
@@ -143,14 +150,21 @@ namespace Drowned.UI
                 bool done = r.IsResearched(t);
                 bool current = r.Current == t;
                 bool can = r.CanResearch(t);
+                float invested = r.PointsIn(t);
+                // Sem laboratório e sem pontos guardados não há o que investir: não deixa iniciar o que não vai andar
+                bool noPoints = r.PointsPerDay <= 0f && r.StoredPoints <= 0f;
                 string effects = string.Join("; ", t.Effects.Select(e => e.Describe(StructureName)));
                 string prereq = t.Prerequisites.Count == 0 ? "" : "  Requer: " + string.Join(", ", t.Prerequisites.Where(p => p != null).Select(p => p.DisplayName));
-                row.Title.text = $"{t.DisplayName}  ({t.Cost:0} pts)";
+                string eta = current && r.DaysToFinishCurrent >= 0f ? $", faltam {r.DaysToFinishCurrent:0.#} dia(s)" : "";
+                row.Title.text = done || invested <= 0f && !current
+                    ? $"{t.DisplayName}  ({t.Cost:0} pts)"
+                    : $"{t.DisplayName}  ({invested:0} / {t.Cost:0} pts{eta})";
                 row.Title.color = done ? UiTheme.Positive : current ? UiTheme.Amber : can ? UiTheme.Text : UiTheme.TextMuted;
                 row.Info.text = effects + prereq;
                 var bt = UiKit.ButtonText(row.Button);
-                bt.text = done ? "Pesquisada" : current ? "Cancelar" : can ? "Pesquisar" : "Bloqueada";
-                row.Button.interactable = current || can;
+                bt.text = done ? "Pesquisada" : current ? "Pausar" : !can ? "Bloqueada"
+                    : noPoints ? "Sem laboratório" : invested > 0f ? "Continuar" : "Pesquisar";
+                row.Button.interactable = current || (can && !noPoints);
                 UiKit.SetSelected(row.Button, current);
             }
             RefreshProgress();
