@@ -135,12 +135,21 @@ namespace Drowned.Core
 
             // 7b. Decoração nas células não construíveis, longe do Monumento (SCRUM-183)
             int dmx = _mapWidth / 2 - _monumentSize / 2, dmy = _mapHeight / 2 - _monumentSize / 2;
+            // Terras ainda não compradas também não são construíveis agora, mas vão ser: sem decoração nelas (SCRUM-212)
+            var land = gm.Game.Land;
             new GameObject("Decor").AddComponent<DecorScatterBehaviour>().Scatter(map, (x, y) =>
-                x >= dmx - 1 && x <= dmx + _monumentSize && y >= dmy - 1 && y <= dmy + _monumentSize);
+                land.IsPotential(x, y) || (x >= dmx - 1 && x <= dmx + _monumentSize && y >= dmy - 1 && y <= dmy + _monumentSize));
 
             // 7c. Domo de proteção sobre a área construível (SCRUM-168)
-            new GameObject("Dome").AddComponent<ProtectionDome>()
-                .Build(map, _border, _border, _mapWidth - _border - 1, _mapHeight - _border - 1);
+            var dome = new GameObject("Dome").AddComponent<ProtectionDome>();
+            if (land.HasStages)
+            {
+                // A cúpula cobre só a área comprada e cresce com ela
+                var area = land.Bounds;
+                dome.Build(map, area.x0, area.y0, area.x1, area.y1);
+                new GameObject("Land").AddComponent<LandBehaviour>().Configure(map, dome);
+            }
+            else dome.Build(map, _border, _border, _mapWidth - _border - 1, _mapHeight - _border - 1);
 
             // 8. Interação, áudio e HUD
             var inputGo = new GameObject("BuildMode");

@@ -18,6 +18,8 @@ namespace Drowned.Core
         /// <summary>Etapas do Monumento concluídas.</summary>
         MonumentStage = 5,
         CityLevel = 6,
+        /// <summary>Etapas de terra compradas (ampliações da cúpula, SCRUM-212).</summary>
+        LandLevel = 7,
     }
 
     /// <summary>

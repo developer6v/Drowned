@@ -4,6 +4,7 @@ pop8;Chegue a 8 habitantes;Population;;8;30;20;20
 lab;Construa um Laboratório;StructureCount;lab;1;40;20;20
 tech1;Conclua a primeira pesquisa;TechnologiesResearched;;1;40;30;30
 engenheiro;Receba o primeiro especialista;SpecialistsUnlocked;;1;50;40;40
+cupula;Expanda a cúpula uma vez;LandLevel;;1;60;40;40
 saldo_o2;Tenha saldo de +20 de oxigênio por dia;NetPerDay;Oxygen;20;60;0;40
 etapa1;Conclua a Fundação do Monumento;MonumentStage;;1;80;60;60
 pop15;Chegue a 15 habitantes;Population;;15;80;60;60

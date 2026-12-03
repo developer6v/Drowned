@@ -121,6 +121,15 @@ MonoBehaviour:
       _energy: 50
       _oxygen: 40
       _food: 40
+  - _id: cupula
+    _text: "Expanda a c\xFApula uma vez"
+    _type: 7
+    _target: 
+    _amount: 1
+    _reward:
+      _energy: 60
+      _oxygen: 40
+      _food: 40
   - _id: saldo_o2
     _text: "Tenha saldo de +20 de oxig\xEAnio por dia"
     _type: 2
@@ -272,3 +281,19 @@ MonoBehaviour:
   _eventFirstDay: 3
   _eventMinDays: 3
   _eventMaxDays: 5
+  _landStages:
+  - _side: 12
+    _cost:
+      _energy: 0
+      _oxygen: 0
+      _food: 0
+  - _side: 16
+    _cost:
+      _energy: 150
+      _oxygen: 100
+      _food: 100
+  - _side: 20
+    _cost:
+      _energy: 350
+      _oxygen: 250
+      _food: 250

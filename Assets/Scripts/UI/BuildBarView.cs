@@ -26,6 +26,10 @@ namespace Drowned.UI
         private StructureSelector _selector;
         private readonly List<Entry> _entries = new List<Entry>();
         private Button _monumentButton;
+        private Button _landButton;
+
+        /// <summary>Tentou ampliar a cúpula sem saldo: quanto falta. Para o aviso na tela.</summary>
+        public event System.Action<ResourceBundle> OnExpandFailed;
 
         /// <summary>Primeiro botão da categoria na barra (alvo da seta do tutorial, SCRUM-197). Null se não houver.</summary>
         public RectTransform ButtonFor(StructureCategory category)
@@ -79,10 +83,24 @@ namespace Drowned.UI
                 "Clique direito ou Esc cancela.\n\n" +
                 "Custo: E = energia, O = oxigênio, A = alimento. Em vermelho, falta recurso.\n\n" +
                 "Clique numa estrutura já construída para melhorar ou remover.\n\n" +
+                "Só dá para construir dentro da cúpula. \"Expandir cúpula\" compra mais terreno em volta.\n\n" +
                 "Câmera: WASD ou setas movem, arrastar com o botão direito também, e a roda do mouse dá zoom.");
 
             var spacer = UiKit.Group(row.transform, "Spacer");
             UiKit.Size(spacer, flexibleWidth: 1f);
+
+            if (game.Land.HasStages)
+            {
+                _landButton = UiKit.Button(row.transform, "", () =>
+                {
+                    if (_game.Land.IsMax) return;
+                    if (_game.Land.TryExpand(out var missing)) AudioManager.PlayIfAvailable(GameSound.BuildConfirm);
+                    else OnExpandFailed?.Invoke(missing);
+                }, UiTheme.FontSmall);
+                UiKit.Size(_landButton, width: 210f, height: 68f);
+                game.Land.OnExpanded += _ => RefreshLand();
+                RefreshLand();
+            }
 
             if (game.Monument.StageCount > 0)
             {
@@ -98,7 +116,7 @@ namespace Drowned.UI
 
             // O painel da estrutura selecionada acompanha os mesmos eventos: o "Melhorar" ficava parado no estado
             // de quando a estrutura foi clicada (SCRUM-203)
-            game.Resources.OnStockChanged += _ => { RefreshButtons(); RefreshSelected(); };
+            game.Resources.OnStockChanged += _ => { RefreshButtons(); RefreshSelected(); RefreshLand(); };
             game.Research.OnResearched += _ => { RefreshButtons(); RefreshSelected(); };
             game.Specialists.OnSpecialistUnlocked += _ => { RefreshButtons(); RefreshSelected(); };
             _build.OnSelectionChanged += _ => RefreshButtons();
@@ -159,6 +177,22 @@ namespace Drowned.UI
                 e.Text.supportRichText = true;
                 UiKit.SetSelected(e.Button, selected);
             }
+        }
+
+        private void RefreshLand()
+        {
+            if (_landButton == null) return;
+            var land = _game.Land;
+            var t = UiKit.ButtonText(_landButton);
+            t.supportRichText = true;
+            if (land.IsMax)
+            {
+                t.text = "Cúpula no\ntamanho máximo";
+                _landButton.interactable = false;
+                return;
+            }
+            bool affordable = _game.Resources.CanAfford(land.Next.Cost);
+            t.text = $"Expandir cúpula\n<color={(affordable ? "#E6F0FF" : "#F24D40")}>{CostText(land.Next.Cost)}</color>";
         }
 
         private void RefreshMonument()

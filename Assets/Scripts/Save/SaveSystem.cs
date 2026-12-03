@@ -70,6 +70,7 @@ namespace Drowned.Save
                     technologiesResearched = game.Stats.TechnologiesResearched,
                     monumentStagesCompleted = game.Stats.MonumentStagesCompleted
                 },
+                landLevel = game.Land.Level,
                 objectivesCompleted = game.Objectives.CompletedCount,
                 events = new SaveData.EventsSave
                 {
@@ -103,6 +104,10 @@ namespace Drowned.Save
             game.Research.Restore(data.research.researched ?? new List<string>(), data.research.current, data.research.currentPoints, data.research.storedPoints,
                 (data.research.progress ?? new List<SaveData.TechProgress>()).Select(p => new KeyValuePair<string, float>(p.id, p.points)));
             game.Specialists.Restore(data.specialists ?? new List<string>());
+
+            // Terras antes das estruturas: fora da área comprada não dá para recolocar. Save antigo, de antes da
+            // compra de terras, libera tudo para não perder o que estava construído (SCRUM-212).
+            game.Land.Restore(data.version < 2 ? int.MaxValue : data.landLevel);
 
             int placed = 0;
             foreach (var s in data.structures ?? new List<SaveData.StructureSave>())

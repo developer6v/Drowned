@@ -4,6 +4,7 @@ using Drowned.Monument;
 using Drowned.Population;
 using Drowned.Research;
 using Drowned.Resources;
+using Drowned.World;
 using UnityEngine;
 
 namespace Drowned.Core
@@ -83,6 +84,16 @@ namespace Drowned.Core
         [Tooltip("Intervalo mínimo e máximo entre eventos, em dias.")]
         [SerializeField, Min(1)] private int _eventMinDays = 3;
         [SerializeField, Min(1)] private int _eventMaxDays = 5;
+
+        [Header("Compra de terras (SCRUM-212, aba Terras)")]
+        [Tooltip("Etapas da área da cidade; a primeira é a área inicial. Vazio = sem restrição.")]
+        [SerializeField] private List<LandStage> _landStages = new List<LandStage>();
+
+        public IReadOnlyList<LandStage> LandStages => _landStages;
+
+        /// <summary>Define as etapas de terra em memória. Para testes e para o gerador da planilha.</summary>
+        public void SetLandStages(IEnumerable<LandStage> stages) =>
+            _landStages = stages != null ? new List<LandStage>(stages) : new List<LandStage>();
 
         public IReadOnlyList<ObjectiveConfig> Objectives => _objectives;
         public IReadOnlyList<GameEventConfig> Events => _events;

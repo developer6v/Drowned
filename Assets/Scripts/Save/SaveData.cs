@@ -11,7 +11,8 @@ namespace Drowned.Save
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 1;
+        /// <summary>2: etapa das terras (<c>landLevel</c>). Saves da versão 1 carregam com a área toda liberada.</summary>
+        public const int CurrentVersion = 2;
 
         [Serializable]
         public class ClockSave
@@ -98,6 +99,8 @@ namespace Drowned.Save
         public MonumentSave monument = new MonumentSave();
         public int collapseDays;
         public StatsSave stats = new StatsSave();
+        /// <summary>Etapa das terras compradas (SCRUM-212).</summary>
+        public int landLevel;
         /// <summary>Quantos objetivos já foram cumpridos (SCRUM-211).</summary>
         public int objectivesCompleted;
         public EventsSave events = new EventsSave();

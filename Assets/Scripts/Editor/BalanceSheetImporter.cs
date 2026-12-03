@@ -71,6 +71,7 @@ namespace Drowned.Editor
             public float SecondsPerDay, TicksPerDay, DaysToCollapse, MonumentReserveDays;
             public int EventFirstDay, EventMinDays, EventMaxDays;
             public readonly List<ObjectiveConfig> Objectives = new List<ObjectiveConfig>();
+            public readonly List<Drowned.World.LandStage> LandStages = new List<Drowned.World.LandStage>();
             public readonly List<GameEventConfig> Events = new List<GameEventConfig>();
             public int InitialPopulation;
             public ResourceBundle InitialStock;
@@ -153,9 +154,24 @@ namespace Drowned.Editor
             ReadSpecialists(Path.Combine(dir, "Especialistas.csv"), m, errors);
             ReadTechnologies(Path.Combine(dir, "Tecnologias.csv"), m, errors);
             ReadMonument(Path.Combine(dir, "Monumento.csv"), m, errors);
+            ReadLand(Path.Combine(dir, "Terras.csv"), m, errors);
             ReadObjectives(Path.Combine(dir, "Objetivos.csv"), m, errors);
             ReadEvents(Path.Combine(dir, "Eventos.csv"), m, errors);
             return m;
+        }
+
+        private static void ReadLand(string path, Model m, List<string> errors)
+        {
+            int lastSide = 0;
+            foreach (var row in ReadTable(path, errors, "etapa", "lado", "custo_energia", "custo_oxigenio", "custo_alimento"))
+            {
+                int stage = row.Int("etapa", 0, errors);
+                if (stage != m.LandStages.Count) errors.Add(row.Where($"'etapa' = {stage}; esperado {m.LandStages.Count} (em ordem, a partir de 0)"));
+                int side = row.Int("lado", 1, errors);
+                if (side <= lastSide) errors.Add(row.Where($"'lado' = {side} precisa ser maior que o da etapa anterior ({lastSide})"));
+                lastSide = side;
+                m.LandStages.Add(new Drowned.World.LandStage(side, row.Bundle("custo", errors)));
+            }
         }
 
         private static void ReadObjectives(string path, Model m, List<string> errors)
@@ -423,6 +439,7 @@ namespace Drowned.Editor
             var freshRules = GameRules.Create((int)m.DaysToCollapse, m.InitialStock, m.Population, initial);
             freshRules.SetTime(m.SecondsPerDay, (int)m.TicksPerDay);
             freshRules.SetMonumentReserveDays(m.MonumentReserveDays);
+            freshRules.SetLandStages(m.LandStages);
             freshRules.SetObjectives(m.Objectives);
             freshRules.SetEvents(m.Events, m.EventFirstDay, m.EventMinDays, m.EventMaxDays);
             freshRules.SetStructureCatalog(m.Structures.ConvertAll(s => structures[s.Id]));

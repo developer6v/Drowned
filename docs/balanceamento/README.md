@@ -196,7 +196,7 @@ Objetivos curtos, mostrados um por vez na ordem das linhas. Cumprir um paga a re
 |---|---|
 | `id` | identificador único |
 | `texto` | frase mostrada ao jogador |
-| `tipo` | o que é medido: `Population`, `StructureCount`, `NetPerDay`, `TechnologiesResearched`, `SpecialistsUnlocked`, `MonumentStage`, `CityLevel` |
+| `tipo` | o que é medido: `Population`, `StructureCount`, `NetPerDay`, `TechnologiesResearched`, `SpecialistsUnlocked`, `MonumentStage`, `CityLevel`, `LandLevel` (ampliações da cúpula) |
 | `alvo` | para `StructureCount`, o id da estrutura (vazio = todas); para `NetPerDay`, `Energy`, `Oxygen` ou `Food`; vazio nos outros |
 | `valor` | quanto a medida precisa atingir |
 | `recomp_energia`, `recomp_oxigenio`, `recomp_alimento` | recompensa que entra no estoque |
@@ -214,3 +214,15 @@ Eventos sorteados a cada `eventMinDays` a `eventMaxDays` dias. Evento com custo 
 | `duracao_dias` | só para `ProductionModifier`, pelo menos 1 |
 | `custo_energia`, `custo_oxigenio`, `custo_alimento` | custo para aceitar; tudo zero = acontece sem perguntar |
 | `peso` | frequência no sorteio (0 = nunca sai) |
+
+## Terras.csv (SCRUM-212)
+
+Etapas da área da cidade. A área construível é um quadrado centrado no mapa; o jogador paga para passar à etapa seguinte ("Expandir cúpula").
+
+| Coluna | O que é |
+|---|---|
+| `etapa` | 0, 1, 2... em ordem. A etapa 0 é a área inicial e não tem custo |
+| `lado` | lado do quadrado, em células; precisa crescer a cada etapa. O mapa da demo tem 20 de lado dentro da borda |
+| `custo_energia`, `custo_oxigenio`, `custo_alimento` | custo para chegar a esta etapa |
+
+As estruturas de `EstruturasIniciais.csv` precisam caber na etapa 0. Apagar todas as linhas (deixar só o cabeçalho) desliga a compra de terras: a área toda fica liberada desde o começo.
