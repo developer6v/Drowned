@@ -1,0 +1,13 @@
+id;texto;tipo;alvo;valor;recomp_energia;recomp_oxigenio;recomp_alimento
+casa;Construa mais uma Moradia;StructureCount;housing;2;20;0;10
+pop8;Chegue a 8 habitantes;Population;;8;30;20;20
+lab;Construa um Laboratório;StructureCount;lab;1;40;20;20
+tech1;Conclua a primeira pesquisa;TechnologiesResearched;;1;40;30;30
+engenheiro;Receba o primeiro especialista;SpecialistsUnlocked;;1;50;40;40
+saldo_o2;Tenha saldo de +20 de oxigênio por dia;NetPerDay;Oxygen;20;60;0;40
+etapa1;Conclua a Fundação do Monumento;MonumentStage;;1;80;60;60
+pop15;Chegue a 15 habitantes;Population;;15;80;60;60
+tech4;Tenha 4 tecnologias pesquisadas;TechnologiesResearched;;4;100;80;80
+etapa2;Conclua a segunda etapa do Monumento;MonumentStage;;2;120;100;100
+pop25;Chegue a 25 habitantes;Population;;25;150;120;120
+etapa3;Conclua a terceira etapa do Monumento;MonumentStage;;3;200;150;150

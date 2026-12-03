@@ -73,6 +73,36 @@ namespace Drowned.Core
         [Header("Nível de desenvolvimento (SCRUM-162)")]
         [SerializeField] private CityLevelConfig _cityLevel = new CityLevelConfig();
 
+        [Header("Objetivos (SCRUM-211, aba Objetivos)")]
+        [SerializeField] private List<ObjectiveConfig> _objectives = new List<ObjectiveConfig>();
+
+        [Header("Eventos (SCRUM-211, abas Eventos e Tempo)")]
+        [SerializeField] private List<GameEventConfig> _events = new List<GameEventConfig>();
+        [Tooltip("Dia do primeiro evento.")]
+        [SerializeField, Min(1)] private int _eventFirstDay = 3;
+        [Tooltip("Intervalo mínimo e máximo entre eventos, em dias.")]
+        [SerializeField, Min(1)] private int _eventMinDays = 3;
+        [SerializeField, Min(1)] private int _eventMaxDays = 5;
+
+        public IReadOnlyList<ObjectiveConfig> Objectives => _objectives;
+        public IReadOnlyList<GameEventConfig> Events => _events;
+        public int EventFirstDay => _eventFirstDay;
+        public int EventMinDays => _eventMinDays;
+        public int EventMaxDays => _eventMaxDays;
+
+        /// <summary>Define os objetivos em memória. Para testes e para o gerador da planilha.</summary>
+        public void SetObjectives(IEnumerable<ObjectiveConfig> objectives) =>
+            _objectives = objectives != null ? new List<ObjectiveConfig>(objectives) : new List<ObjectiveConfig>();
+
+        /// <summary>Define os eventos e o intervalo entre eles em memória. Para testes e para o gerador da planilha.</summary>
+        public void SetEvents(IEnumerable<GameEventConfig> events, int firstDay, int minDays, int maxDays)
+        {
+            _events = events != null ? new List<GameEventConfig>(events) : new List<GameEventConfig>();
+            _eventFirstDay = Math.Max(1, firstDay);
+            _eventMinDays = Math.Max(1, minDays);
+            _eventMaxDays = Math.Max(_eventMinDays, maxDays);
+        }
+
         public float SecondsPerDay => _secondsPerDay;
         public int TicksPerDay => _ticksPerDay;
         public int DaysToCollapse => _daysToCollapse;

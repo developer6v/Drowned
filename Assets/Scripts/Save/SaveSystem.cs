@@ -69,6 +69,13 @@ namespace Drowned.Save
                     upgradesDone = game.Stats.UpgradesDone,
                     technologiesResearched = game.Stats.TechnologiesResearched,
                     monumentStagesCompleted = game.Stats.MonumentStagesCompleted
+                },
+                objectivesCompleted = game.Objectives.CompletedCount,
+                events = new SaveData.EventsSave
+                {
+                    nextDay = game.Events.NextEventDay,
+                    pendingOffer = game.Events.PendingOffer != null ? game.Events.PendingOffer.Id : null,
+                    modifiers = game.Events.ActiveModifiers.Select(m => new SaveData.ModifierSave { id = m.config.Id, daysLeft = m.daysLeft }).ToList()
                 }
             };
 
@@ -120,6 +127,11 @@ namespace Drowned.Save
             game.Collapse.Restore(Math.Max(0, data.collapseDays), collapsed: false);
             game.Stats.Restore(data.stats.peakPopulation, data.stats.structuresBuilt, data.stats.upgradesDone,
                 data.stats.technologiesResearched, data.stats.monumentStagesCompleted);
+
+            game.Objectives.Restore(data.objectivesCompleted);
+            if (data.events != null && data.events.nextDay > 0)
+                game.Events.Restore(data.events.nextDay, data.events.pendingOffer,
+                    (data.events.modifiers ?? new List<SaveData.ModifierSave>()).Select(m => (m.id, m.daysLeft)));
 
             int ticksPerDay = game.Clock.TicksPerDay;
             game.Clock.Restore(Math.Max(1, data.clock.day), Mathf.Clamp(data.clock.tickOfDay, 0, ticksPerDay - 1),

@@ -80,6 +80,8 @@ namespace Drowned.UI
             });
             Toast = Add<ToastView>("Toasts");
             Toast.Build(root);
+            Add<ObjectiveView>("Objective").Build(root, _game, Toast);
+            Add<EventView>("Event").Build(root, _game, Toast);
             PauseMenu = Add<PauseMenuView>("PauseMenu");
             PauseMenu.Build(root, _game, Toast);
             // Esc fecha primeiro o painel aberto; só sem painel é que abre o menu de pausa

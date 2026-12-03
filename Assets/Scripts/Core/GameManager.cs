@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Drowned.Monument;
 using Drowned.Population;
 using Drowned.Research;
@@ -33,6 +34,8 @@ namespace Drowned.Core
         public CityLevel City { get; }
         public CollapseMonitor Collapse { get; }
         public GameStats Stats { get; }
+        public ObjectiveTracker Objectives { get; }
+        public EventDirector Events { get; }
 
         public GameManager(GameRules rules, GameClock clock, GridMap grid)
         {
@@ -52,6 +55,9 @@ namespace Drowned.Core
             City = new CityLevel(rules.CityLevel, Population, Structures, Research);
             Collapse = new CollapseMonitor(rules.DaysToCollapse, Resources);
             Stats = new GameStats(Clock, Population, Structures);
+            Objectives = new ObjectiveTracker(rules.Objectives, Measure, Resources);
+            Events = new EventDirector(rules.Events, rules.EventFirstDay, rules.EventMinDays, rules.EventMaxDays,
+                Resources, Population, new Random());
             Research.OnResearched += HandleResearched;
             Monument.OnStageCompleted += HandleStageCompleted;
             Monument.OnCompleted += ReportVictory;
@@ -86,6 +92,25 @@ namespace Drowned.Core
             Resources.Tick();
             Research.Tick();
             Monument.Tick();
+            Objectives.Evaluate();
+        }
+
+        /// <summary>Quanto o mundo mede agora para um objetivo (SCRUM-211).</summary>
+        private float Measure(ObjectiveConfig objective)
+        {
+            switch (objective.Type)
+            {
+                case ObjectiveType.Population: return Population.Population;
+                case ObjectiveType.StructureCount:
+                    return Structures.Instances.Count(i => string.IsNullOrEmpty(objective.Target) || i.Data.Id == objective.Target);
+                case ObjectiveType.NetPerDay:
+                    return Enum.TryParse(objective.Target, true, out ResourceType type) ? Resources.NetPerDay[type] : 0f;
+                case ObjectiveType.TechnologiesResearched: return Research.Researched.Count;
+                case ObjectiveType.SpecialistsUnlocked: return Specialists.UnlockedCount;
+                case ObjectiveType.MonumentStage: return Monument.CurrentStageIndex;
+                case ObjectiveType.CityLevel: return City.Level;
+                default: return 0f;
+            }
         }
 
         private void HandleResearched(TechnologyData tech) => Stats.RegisterTechnology();
@@ -97,6 +122,7 @@ namespace Drowned.Core
             Collapse.EvaluateDay();
             if (IsOver) return;
             Population.AdvanceDay();
+            Events.AdvanceDay(day);
         }
 
         private void HandleCollapse() => End(GameState.Defeat);

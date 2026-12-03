@@ -75,3 +75,200 @@ MonoBehaviour:
     _technologyWeight: 10
     _pointsPerLevel: 50
     _maxLevel: 5
+  _objectives:
+  - _id: casa
+    _text: Construa mais uma Moradia
+    _type: 1
+    _target: housing
+    _amount: 2
+    _reward:
+      _energy: 20
+      _oxygen: 0
+      _food: 10
+  - _id: pop8
+    _text: Chegue a 8 habitantes
+    _type: 0
+    _target: 
+    _amount: 8
+    _reward:
+      _energy: 30
+      _oxygen: 20
+      _food: 20
+  - _id: lab
+    _text: "Construa um Laborat\xF3rio"
+    _type: 1
+    _target: lab
+    _amount: 1
+    _reward:
+      _energy: 40
+      _oxygen: 20
+      _food: 20
+  - _id: tech1
+    _text: Conclua a primeira pesquisa
+    _type: 3
+    _target: 
+    _amount: 1
+    _reward:
+      _energy: 40
+      _oxygen: 30
+      _food: 30
+  - _id: engenheiro
+    _text: Receba o primeiro especialista
+    _type: 4
+    _target: 
+    _amount: 1
+    _reward:
+      _energy: 50
+      _oxygen: 40
+      _food: 40
+  - _id: saldo_o2
+    _text: "Tenha saldo de +20 de oxig\xEAnio por dia"
+    _type: 2
+    _target: Oxygen
+    _amount: 20
+    _reward:
+      _energy: 60
+      _oxygen: 0
+      _food: 40
+  - _id: etapa1
+    _text: "Conclua a Funda\xE7\xE3o do Monumento"
+    _type: 5
+    _target: 
+    _amount: 1
+    _reward:
+      _energy: 80
+      _oxygen: 60
+      _food: 60
+  - _id: pop15
+    _text: Chegue a 15 habitantes
+    _type: 0
+    _target: 
+    _amount: 15
+    _reward:
+      _energy: 80
+      _oxygen: 60
+      _food: 60
+  - _id: tech4
+    _text: Tenha 4 tecnologias pesquisadas
+    _type: 3
+    _target: 
+    _amount: 4
+    _reward:
+      _energy: 100
+      _oxygen: 80
+      _food: 80
+  - _id: etapa2
+    _text: Conclua a segunda etapa do Monumento
+    _type: 5
+    _target: 
+    _amount: 2
+    _reward:
+      _energy: 120
+      _oxygen: 100
+      _food: 100
+  - _id: pop25
+    _text: Chegue a 25 habitantes
+    _type: 0
+    _target: 
+    _amount: 25
+    _reward:
+      _energy: 150
+      _oxygen: 120
+      _food: 120
+  - _id: etapa3
+    _text: Conclua a terceira etapa do Monumento
+    _type: 5
+    _target: 
+    _amount: 3
+    _reward:
+      _energy: 200
+      _oxygen: 150
+      _food: 150
+  _events:
+  - _id: cardume
+    _title: Cardume passando
+    _text: "Um cardume cruzou a c\xFApula e a pesca foi boa."
+    _type: 0
+    _resource: 2
+    _amount: 30
+    _durationDays: 0
+    _cost:
+      _energy: 0
+      _oxygen: 0
+      _food: 0
+    _weight: 3
+  - _id: destrocos
+    _title: "Destro\xE7os \xFAteis"
+    _text: "Os mergulhadores acharam baterias nos destro\xE7os da cidade antiga."
+    _type: 0
+    _resource: 0
+    _amount: 40
+    _durationDays: 0
+    _cost:
+      _energy: 0
+      _oxygen: 0
+      _food: 0
+    _weight: 3
+  - _id: vazamento
+    _title: "Vazamento na c\xFApula"
+    _text: "Uma rachadura deixou escapar parte do oxig\xEAnio antes de ser selada."
+    _type: 0
+    _resource: 1
+    _amount: -25
+    _durationDays: 0
+    _cost:
+      _energy: 0
+      _oxygen: 0
+      _food: 0
+    _weight: 2
+  - _id: corrente_fria
+    _title: Corrente fria
+    _text: "Uma corrente fria reduz a efici\xEAncia dos geradores."
+    _type: 1
+    _resource: 0
+    _amount: -0.25
+    _durationDays: 2
+    _cost:
+      _energy: 0
+      _oxygen: 0
+      _food: 0
+    _weight: 2
+  - _id: nutrientes
+    _title: "Mar\xE9 de nutrientes"
+    _text: "A \xE1gua rica em nutrientes faz as algas crescerem mais r\xE1pido."
+    _type: 1
+    _resource: 2
+    _amount: 0.3
+    _durationDays: 2
+    _cost:
+      _energy: 0
+      _oxygen: 0
+      _food: 0
+    _weight: 2
+  - _id: sobreviventes
+    _title: Sobreviventes pedem abrigo
+    _text: "Dois sobreviventes chegaram \xE0 c\xFApula. Receb\xEA-los custa alimento."
+    _type: 2
+    _resource: 2
+    _amount: 2
+    _durationDays: 0
+    _cost:
+      _energy: 0
+      _oxygen: 0
+      _food: 20
+    _weight: 2
+  - _id: mercador
+    _title: Submarino mercador
+    _text: "Um submarino oferece cilindros de oxig\xEAnio em troca de energia."
+    _type: 0
+    _resource: 1
+    _amount: 50
+    _durationDays: 0
+    _cost:
+      _energy: 40
+      _oxygen: 0
+      _food: 0
+    _weight: 2
+  _eventFirstDay: 3
+  _eventMinDays: 3
+  _eventMaxDays: 5

@@ -1,0 +1,8 @@
+id;nome;texto;tipo;recurso;valor;duracao_dias;custo_energia;custo_oxigenio;custo_alimento;peso
+cardume;Cardume passando;Um cardume cruzou a cúpula e a pesca foi boa.;ResourceChange;Food;30;0;0;0;0;3
+destrocos;Destroços úteis;Os mergulhadores acharam baterias nos destroços da cidade antiga.;ResourceChange;Energy;40;0;0;0;0;3
+vazamento;Vazamento na cúpula;Uma rachadura deixou escapar parte do oxigênio antes de ser selada.;ResourceChange;Oxygen;-25;0;0;0;0;2
+corrente_fria;Corrente fria;Uma corrente fria reduz a eficiência dos geradores.;ProductionModifier;Energy;-0.25;2;0;0;0;2
+nutrientes;Maré de nutrientes;A água rica em nutrientes faz as algas crescerem mais rápido.;ProductionModifier;Food;0.3;2;0;0;0;2
+sobreviventes;Sobreviventes pedem abrigo;Dois sobreviventes chegaram à cúpula. Recebê-los custa alimento.;Survivors;Food;2;0;0;0;20;2
+mercador;Submarino mercador;Um submarino oferece cilindros de oxigênio em troca de energia.;ResourceChange;Oxygen;50;0;40;0;0;2
