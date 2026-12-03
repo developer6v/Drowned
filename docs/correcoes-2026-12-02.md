@@ -1,6 +1,6 @@
-# Correções de 02/12/2026
+# Correções e novidades de 02/12/2026
 
-Registro do que foi corrigido na sessão de 02/12/2026: o que o jogador via, o que mudou no código e como foi conferido.
+Registro do que foi corrigido e acrescentado na sessão de 02/12/2026: o que o jogador via ou pediu, o que mudou no código e como foi conferido.
 
 | Issue | Assunto | PR |
 |---|---|---|
@@ -11,12 +11,18 @@ Registro do que foi corrigido na sessão de 02/12/2026: o que o jogador via, o q
 | [SCRUM-205](https://drowned-cg.atlassian.net/browse/SCRUM-205) | Introdução em toda partida nova | #45 |
 | [SCRUM-206](https://drowned-cg.atlassian.net/browse/SCRUM-206) | Música de fundo de teste | #46 |
 | [SCRUM-207](https://drowned-cg.atlassian.net/browse/SCRUM-207) | Pesquisa: progresso por tecnologia e painel mais claro | #47 |
+| [SCRUM-208](https://drowned-cg.atlassian.net/browse/SCRUM-208) | Trabalhadores na obra do Monumento | #48 |
+| [SCRUM-209](https://drowned-cg.atlassian.net/browse/SCRUM-209) | Pesquisas simultâneas: uma vaga por Laboratório | #49 |
+| [SCRUM-210](https://drowned-cg.atlassian.net/browse/SCRUM-210) | Ajuste de ritmo na planilha | #50 |
+| [SCRUM-211](https://drowned-cg.atlassian.net/browse/SCRUM-211) | Objetivos curtos e eventos aleatórios | #51 |
+| [SCRUM-212](https://drowned-cg.atlassian.net/browse/SCRUM-212) | Comprar terras: expandir a cúpula | #52 |
+| [SCRUM-213](https://drowned-cg.atlassian.net/browse/SCRUM-213) | Tutorial cobre os sistemas novos | #53 |
 
 ## Como foi conferido
 
-- **EditMode:** 195/195 (três testes novos: reserva da obra, desligar a obra, ordem de desenho de pegadas grandes).
+- **EditMode:** 224/224 no fim do dia (eram 192 de manhã).
 - **PlayMode:** teste de fumaça 3/3.
-- **Prints em 1920x1080** (`HudScreenshotTests` 5/5 e `TutorialScreenshotTests` 2/2): painel de Pesquisa, painel de Especialistas, painel do Monumento e os passos do tutorial foram olhados um a um.
+- **Prints em 1920x1080** (`HudScreenshotTests` 10/10 e `TutorialScreenshotTests` 2/2): painel de Pesquisa, painel de Especialistas, painel do Monumento e os passos do tutorial foram olhados um a um.
 - **Build Windows** refeita com tudo.
 
 **O que não foi conferido jogando.** Os testes em batch não simulam mouse e teclado. As correções de entrada (itens 2, 7, 8, 9, 10, 11, 12, 13, 15 e 21 abaixo) foram conferidas por leitura do código e compilação, não com alguém jogando. Vale passar por elas uma vez na build.
@@ -166,12 +172,79 @@ Também mudou:
 
 **Conferido:** três testes novos em `ResearchManagerTests` (pausar, trocar, restaurar) e dois prints: `pesquisa.png` (sem Laboratório) e `pesquisa-andamento.png` (uma pausada, outra em andamento).
 
+## Novidades do fim do dia (SCRUM-208 a 213)
+
+Saíram de um brainstorming sobre os trechos em que o jogador só espera o tempo passar. A conta que motivou: com os números antigos, a população levava no mínimo 25 dias para chegar aos 30 habitantes, as quatro etapas do Monumento somavam no mínimo 47 dias de obra, e as 10 tecnologias levavam 47 dias com um Laboratório; enquanto isso sobrava terreno e não havia decisão a tomar.
+
+### SCRUM-208: trabalhadores na obra do Monumento
+
+Com a obra ligada, cerca de um terço dos mergulhadores (de 1 a 6) vai para a borda do Monumento e fica virado para ele.
+- Obra recebendo recursos: balançam e soltam faíscas.
+- Obra parada na reserva: ficam no posto, sem faíscas (dá para ver o estado sem ler nada).
+- Etapa concluída: comemoram por alguns segundos.
+- Obra desligada: voltam a circular.
+
+Código: `InhabitantWalkers` (escala, rota até o posto, faíscas) e `InhabitantMath.WorkerCount` / `RingCells`, com teste. Print: `obra-trabalhadores.png`.
+
+### SCRUM-209: pesquisas simultâneas
+
+Cada Laboratório abre uma vaga de pesquisa.
+- As pesquisas em andamento dividem os pontos do dia igualmente; o total por dia não muda.
+- Com menos pesquisas do que vagas, os pontos vão todos para as ativas. O excedente de uma que conclui volta para a divisão.
+- Vagas cheias: escolher outra pausa a mais antiga. Remover um Laboratório pausa a mais recente. Em ambos os casos o progresso fica guardado.
+- O painel mostra "Pesquisas: N de M (uma por Laboratório)" e a previsão de cada uma.
+
+Código: `ResearchManager` (`Active`, `Slots`, `Pause`, `DaysToFinish`, `RestoreActive`). O save ganhou `research.active`, recolocado depois das estruturas, porque as vagas vêm dos Laboratórios.
+
+### SCRUM-210: ajuste de ritmo
+
+Só planilha, sem código:
+
+| Onde | Antes | Agora |
+|---|---|---|
+| `Populacao.csv` `growthPerDay` | 1 | 2 |
+| `Monumento.csv` entrega por dia, etapa 1 | 30 / 20 / 15 | 50 / 35 / 25 |
+| etapa 2 | 50 / 35 / 25 | 100 / 70 / 50 |
+| etapa 3 | 80 / 60 / 40 | 170 / 120 / 85 |
+| etapa 4 | 120 / 80 / 60 | 250 / 170 / 135 |
+
+Cada etapa passa a levar cerca de 6 dias com estoque sobrando (antes de 10 a 12,5). Os requisitos totais não mudaram, então o que limita agora é a produção da cidade, que depende do jogador. São números para validar jogando.
+
+### SCRUM-211: objetivos e eventos
+
+**Objetivos.** Lista ordenada em `Objetivos.csv` (13 hoje). Um por vez aparece num painel abaixo da população, com progresso e recompensa; ao cumprir, a recompensa entra no estoque e vem o próximo. Não são obrigatórios. Código: `ObjectiveTracker`, `ObjectiveView`.
+
+**Eventos.** Tabela em `Eventos.csv` (7 hoje), sorteio por peso a cada 3 a 5 dias a partir do dia 3 (`Tempo.csv`).
+- Ganho ou perda imediata: cardume, destroços, vazamento.
+- Modificador temporário de produção: corrente fria, maré de nutrientes.
+- Ofertas, com "Aceitar" e "Recusar": sobreviventes pedindo abrigo, submarino mercador.
+
+Código: `EventDirector`, `EventView`. O estado dos dois entra no save (objetivos cumpridos, próximo evento, oferta pendente, modificadores ativos).
+
+### SCRUM-212: comprar terras
+
+A cidade começa numa cúpula de 12x12 em volta do Monumento; o resto do terreno fica escurecido. O botão "Expandir cúpula", na barra de construção, compra a etapa seguinte (16x16 por 150/100/100, depois 20x20 por 350/250/250, em `Terras.csv`). Ao expandir, a área construível, a grade do modo construção e a cúpula desenhada crescem na hora.
+
+Ficou a versão simples combinada: anéis em volta do centro, sem escolha de direção e sem conteúdo especial nos setores.
+
+Código: `LandManager` (lógica), `LandBehaviour` (chão, grade e cúpula), botão em `BuildBarView`. O save passou para a versão 2 e guarda a etapa; saves antigos carregam com a área toda liberada, para não perder estruturas.
+
+### SCRUM-213: tutorial
+
+O tutorial passou de 7 para 13 passos. Os seis novos são informativos (avançam em "Próximo") e apontam para o elemento na tela: objetivos, pesquisa, especialistas, expandir a cúpula, eventos e os ícones "?". O último continua sendo o Monumento, agora citando os trabalhadores.
+
+### Não conferido jogando
+
+Como no resto do dia, o que depende de mouse e do passar do tempo real não foi testado jogando: o clique em "Expandir cúpula" e em "Aceitar/Recusar", os trabalhadores ao longo de uma partida inteira, a frequência dos eventos e, principalmente, **o equilíbrio**: objetivos, eventos, custo das terras e o ritmo novo são uma primeira proposta de números.
+
 ## O que ficou de fora
 
 - **Sombra achatada na animação de montagem:** a sombra é filha do sprite e acompanha a escala. É rápido e pouco visível; não mexi.
 - **Mergulhador sem rota recalcula todo quadro:** com a correção do item 22 o caso deixa de acontecer pelo caminho conhecido; a repetição em si continua no código.
 - **Regra do colapso (item 17):** se o grupo preferir contar dias inteiros zerados em vez de viradas de dia, é mudança de regra em `CollapseMonitor` e nos testes dele.
-- **Saves antigos:** partidas salvas antes de hoje guardam o contador de estruturas construídas já com as 4 iniciais somadas.
+- **Saves antigos:** partidas salvas antes de hoje guardam o contador de estruturas construídas já com as 4 iniciais somadas, e carregam com a cúpula no tamanho máximo.
+- **Terras com escolha de direção** (setores norte, sul, leste, oeste, com algo dentro): ficou a versão em anéis.
+- **Expedições, bônus de vizinhança, manutenção e racionamento:** ideias do brainstorming que não entraram.
 
 ## Para quem balanceia
 

@@ -85,8 +85,16 @@ namespace Drowned.Tests
             seq.Notify(TutorialTrigger.SpeedChanged); // o evento real só conta fora da pausa; aqui avança direto
             game.Clock.SetSpeed(GameSpeed.Normal);
             yield return Shot("tutorial_6_colapso.png");
-            seq.Notify(TutorialTrigger.Acknowledge);
-            yield return Shot("tutorial_7_monumento.png");
+            // Passos informativos dos sistemas além do básico (SCRUM-213), até o Monumento
+            string[] names = { "objetivos", "pesquisa", "especialistas", "cupula", "eventos", "ajuda", "monumento" };
+            Assert.AreEqual(6 + names.Length, seq.Count, "a partida da demo tem objetivos, eventos e terras: todos os passos aparecem");
+            for (int i = 0; i < names.Length; i++)
+            {
+                seq.Notify(TutorialTrigger.Acknowledge);
+                Assert.AreEqual(TutorialTrigger.Acknowledge, seq.Current.Trigger);
+                yield return Shot($"tutorial_{7 + i}_{names[i]}.png");
+            }
+            Assert.AreEqual(TutorialTarget.MonumentPanel, seq.Current.Target, "o Monumento fecha o tutorial");
         }
 
         [UnityTest]

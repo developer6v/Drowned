@@ -35,6 +35,18 @@ namespace Drowned.UI
         MonumentPanel = 5,
         /// <summary>Setas para os quatro lados a partir do centro: mover a câmera.</summary>
         CameraArrows = 6,
+        /// <summary>O painel do objetivo atual (SCRUM-213).</summary>
+        ObjectivePanel = 7,
+        /// <summary>O botão "Pesquisa" na barra de cima.</summary>
+        ResearchButton = 8,
+        /// <summary>O botão "Especialistas" na barra de cima.</summary>
+        SpecialistsButton = 9,
+        /// <summary>O botão "Expandir cúpula" na barra de baixo.</summary>
+        ExpandButton = 10,
+        /// <summary>O contador de dias, na barra de cima (os eventos chegam com o passar dos dias).</summary>
+        DayClock = 11,
+        /// <summary>Um ícone de ajuda "?".</summary>
+        HelpIcon = 12,
     }
 
     /// <summary>

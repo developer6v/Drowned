@@ -16,10 +16,14 @@ namespace Drowned.UI
         private Image _fill;
         private Text _progress;
 
+        /// <summary>O painel inteiro (alvo do tutorial, SCRUM-213).</summary>
+        public RectTransform Panel { get; private set; }
+
         public void Build(Transform canvas, GameManager game, ToastView toast)
         {
             _game = game;
             var panel = UiKit.ColumnPanel(canvas, "Objective", UiTheme.PanelBg, 3f, new RectOffset(16, 16, 8, 8));
+            Panel = panel.rectTransform;
             // Logo abaixo do painel de população (que vai de 64 a 150 a partir do topo)
             UiKit.Anchor(panel.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -156f), new Vector2(360f, 0f));
             _header = UiKit.Label(panel.transform, "", UiTheme.FontSmall, UiTheme.TextMuted);
