@@ -19,6 +19,9 @@ namespace Drowned.UI
 
         private void Start()
         {
+            // Música e ambiente já no menu e na introdução (SCRUM-206). A cena de jogo cria o dela ao carregar.
+            if (AudioManager.Instance == null) new GameObject("AudioManager").AddComponent<AudioManager>().LoadPlaceholders();
+
             var canvas = UiKit.CreateCanvas("MainMenuCanvas");
             canvas.transform.SetParent(transform, false);
             var root = canvas.transform;
@@ -63,7 +66,7 @@ namespace Drowned.UI
             UiKit.Stretch(ocol.GetComponent<RectTransform>());
             UiKit.Label(ocol.transform, "Opções", UiTheme.FontLarge, UiTheme.Text, TextAnchor.MiddleCenter, FontStyle.Bold);
             _sfxLabel = VolumeRow(ocol.transform, "Efeitos", () => AudioManager.SfxVolume, v => AudioManager.SfxVolume = v);
-            _musicLabel = VolumeRow(ocol.transform, "Ambiente", () => AudioManager.MusicVolume, v => AudioManager.MusicVolume = v);
+            _musicLabel = VolumeRow(ocol.transform, "Música", () => AudioManager.MusicVolume, v => AudioManager.MusicVolume = v);
             UiKit.Label(ocol.transform, $"Resolução: {Screen.width}x{Screen.height} (ajuste nas configurações do sistema)", UiTheme.FontSmall, UiTheme.TextMuted, TextAnchor.MiddleCenter);
             UiKit.Size(UiKit.Button(ocol.transform, "Voltar", () => ShowOptions(false)), height: 48f);
             ShowOptions(false);

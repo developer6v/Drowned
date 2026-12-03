@@ -8,6 +8,8 @@ Registro do que foi corrigido na sessão de 02/12/2026: o que o jogador via, o q
 | [SCRUM-202](https://drowned-cg.atlassian.net/browse/SCRUM-202) | Tutorial aparece em toda partida nova | #42 |
 | [SCRUM-203](https://drowned-cg.atlassian.net/browse/SCRUM-203) | 23 correções da busca de bugs | #43 |
 | [SCRUM-204](https://drowned-cg.atlassian.net/browse/SCRUM-204) | Ícones de ajuda "?" na HUD | #44 |
+| [SCRUM-205](https://drowned-cg.atlassian.net/browse/SCRUM-205) | Introdução em toda partida nova | #45 |
+| [SCRUM-206](https://drowned-cg.atlassian.net/browse/SCRUM-206) | Música de fundo de teste | #46 |
 
 ## Como foi conferido
 
@@ -128,6 +130,18 @@ Passar o mouse sobre o "?" abre um balão com uma explicação curta; tirar o mo
 **Conferido:** `HudScreenshotTests.Print_da_ajuda` conta os sete ícones, exige texto em todos e gera `ajuda-icones.png` e `ajuda-balao.png`. O abrir ao passar o mouse não foi testado jogando.
 
 No mesmo PR, os botões da barra de construção passaram de 190 para 206 px de largura: "Fazenda de algas" e "Planta de oxigenio" quebravam em duas linhas.
+
+## SCRUM-205: introdução em toda partida nova
+
+A introdução em 5 quadros só tocava na primeira vez que se clicava em "Jogar". Saiu a gravação de "introdução vista" em PlayerPrefs (`IntroView`): agora "Jogar" sempre conta a história antes de entrar na partida. Continua podendo ser pulada, e "Continuar" (save) não toca a introdução.
+
+## SCRUM-206: música de fundo de teste
+
+- **Música:** `Assets/Audio/Resources/Final/music_loop.ogg`, 64 s em loop, calma, em Lá menor (pad de acordes, baixo e uma melodia de "sino" com eco). É gerada por síntese em `tools/audio/make_music.py`, sem arquivo de terceiros; para mudar a música, edite o script (acordes em `CHORDS`, melodia em `MELODY`) e rode `python -I tools/audio/make_music.py`.
+- **Onde toca:** no menu, na introdução e durante a partida. O `AudioManager` ganhou um canal de música, e o menu principal passou a criar o `AudioManager` (antes só a cena de jogo tinha som).
+- **Volume:** o controle "Ambiente" das Opções virou "Música" e vale para os dois; o ambiente fica mais baixo que a música.
+- **Limite:** a música recomeça do início ao passar do menu para a partida, porque cada cena cria o seu `AudioManager`.
+- **Conferido:** duração, canais e ausência de salto na emenda do loop foram medidos pelo script. Ninguém ouviu ainda: se agrada, é teste de ouvido.
 
 ## O que ficou de fora
 

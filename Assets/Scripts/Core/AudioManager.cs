@@ -32,8 +32,16 @@ namespace Drowned.Core
         [Header("Ambiente")]
         [SerializeField] private AudioClip _ambientLoop;
 
+        [Header("Música (SCRUM-206)")]
+        [SerializeField] private AudioClip _musicLoop;
+
+        /// <summary>Mistura fixa em relação ao volume "Música" das Opções: o ambiente fica por baixo da música.</summary>
+        private const float MusicLevel = 0.8f;
+        private const float AmbientLevelUnderMusic = 0.45f;
+
         private AudioSource _sfx;
         private AudioSource _ambient;
+        private AudioSource _music;
 
         public static float SfxVolume
         {
@@ -74,6 +82,10 @@ namespace Drowned.Core
             _victory = _victory != null ? _victory : Load("victory");
             _defeat = _defeat != null ? _defeat : Load("defeat");
             _ambientLoop = _ambientLoop != null ? _ambientLoop : Load("ambient_loop");
+            // Música de teste gerada por tools/audio/make_music.py; sem o arquivo, só não toca
+            _musicLoop = _musicLoop != null ? _musicLoop : Load("music_loop");
+            ApplyVolumes();
+            StartLoop(_music, _musicLoop);
             if (_ambient != null && _ambientLoop != null && !_ambient.isPlaying)
             {
                 _ambient.clip = _ambientLoop;
@@ -100,7 +112,17 @@ namespace Drowned.Core
             _ambient = gameObject.AddComponent<AudioSource>();
             _ambient.playOnAwake = false;
             _ambient.loop = true;
+            _music = gameObject.AddComponent<AudioSource>();
+            _music.playOnAwake = false;
+            _music.loop = true;
             ApplyVolumes();
+        }
+
+        private static void StartLoop(AudioSource source, AudioClip clip)
+        {
+            if (source == null || clip == null || (source.isPlaying && source.clip == clip)) return;
+            source.clip = clip;
+            source.Play();
         }
 
         private void Start()
@@ -110,6 +132,8 @@ namespace Drowned.Core
                 _ambient.clip = _ambientLoop;
                 _ambient.Play();
             }
+            ApplyVolumes();
+            StartLoop(_music, _musicLoop);
 
             var gm = GameManagerBehaviour.Instance;
             if (gm == null || gm.Game == null) return;
@@ -157,7 +181,8 @@ namespace Drowned.Core
 
         private void ApplyVolumes()
         {
-            if (_ambient != null) _ambient.volume = MusicVolume;
+            if (_ambient != null) _ambient.volume = MusicVolume * (_musicLoop != null ? AmbientLevelUnderMusic : 1f);
+            if (_music != null) _music.volume = MusicVolume * MusicLevel;
         }
 
         private void OnDestroy()
