@@ -69,6 +69,9 @@ namespace Drowned.Editor
         private sealed class Model
         {
             public float SecondsPerDay, TicksPerDay, DaysToCollapse, MonumentReserveDays;
+            public int EventFirstDay, EventMinDays, EventMaxDays;
+            public readonly List<ObjectiveConfig> Objectives = new List<ObjectiveConfig>();
+            public readonly List<GameEventConfig> Events = new List<GameEventConfig>();
             public int InitialPopulation;
             public ResourceBundle InitialStock;
             public PopulationConfig Population;
@@ -114,6 +117,10 @@ namespace Drowned.Editor
             m.TicksPerDay = Num(tempo, "ticksPerDay", 1f, errors, "Tempo.csv");
             m.DaysToCollapse = Num(tempo, "daysToCollapse", 1f, errors, "Tempo.csv");
             m.MonumentReserveDays = Num(tempo, "monumentReserveDays", 0f, errors, "Tempo.csv");
+            m.EventFirstDay = (int)Num(tempo, "eventFirstDay", 1f, errors, "Tempo.csv");
+            m.EventMinDays = (int)Num(tempo, "eventMinDays", 1f, errors, "Tempo.csv");
+            m.EventMaxDays = (int)Num(tempo, "eventMaxDays", 1f, errors, "Tempo.csv");
+            if (m.EventMaxDays < m.EventMinDays) errors.Add("Tempo.csv: 'eventMaxDays' menor que 'eventMinDays'");
 
             var inicial = ReadParams(Path.Combine(dir, "Inicial.csv"), errors);
             m.InitialPopulation = (int)Num(inicial, "initialPopulation", 0f, errors, "Inicial.csv");
@@ -146,7 +153,42 @@ namespace Drowned.Editor
             ReadSpecialists(Path.Combine(dir, "Especialistas.csv"), m, errors);
             ReadTechnologies(Path.Combine(dir, "Tecnologias.csv"), m, errors);
             ReadMonument(Path.Combine(dir, "Monumento.csv"), m, errors);
+            ReadObjectives(Path.Combine(dir, "Objetivos.csv"), m, errors);
+            ReadEvents(Path.Combine(dir, "Eventos.csv"), m, errors);
             return m;
+        }
+
+        private static void ReadObjectives(string path, Model m, List<string> errors)
+        {
+            var seen = new HashSet<string>();
+            foreach (var row in ReadTable(path, errors, "id", "texto", "tipo", "alvo", "valor", "recomp_energia", "recomp_oxigenio", "recomp_alimento"))
+            {
+                string id = row.Get("id");
+                if (!seen.Add(id)) errors.Add(row.Where($"id '{id}' repetido"));
+                var type = row.Enum<ObjectiveType>("tipo", errors);
+                string target = row.Get("alvo");
+                if (type == ObjectiveType.StructureCount && !string.IsNullOrEmpty(target) && m.Structures.Find(s => s.Id == target) == null)
+                    errors.Add(row.Where($"estrutura '{target}' não existe"));
+                if (type == ObjectiveType.NetPerDay && !System.Enum.TryParse(target, true, out ResourceType _))
+                    errors.Add(row.Where($"'alvo' = '{target}' precisa ser Energy, Oxygen ou Food"));
+                m.Objectives.Add(new ObjectiveConfig(id, row.Get("texto"), type, target, row.Float("valor", 0f, errors), row.Bundle("recomp", errors)));
+            }
+        }
+
+        private static void ReadEvents(string path, Model m, List<string> errors)
+        {
+            var seen = new HashSet<string>();
+            foreach (var row in ReadTable(path, errors, "id", "nome", "texto", "tipo", "recurso", "valor", "duracao_dias",
+                         "custo_energia", "custo_oxigenio", "custo_alimento", "peso"))
+            {
+                string id = row.Get("id");
+                if (!seen.Add(id)) errors.Add(row.Where($"id '{id}' repetido"));
+                var type = row.Enum<GameEventType>("tipo", errors);
+                int duration = row.Int("duracao_dias", 0, errors);
+                if (type == GameEventType.ProductionModifier && duration < 1) errors.Add(row.Where("'duracao_dias' precisa ser pelo menos 1 em ProductionModifier"));
+                m.Events.Add(new GameEventConfig(id, row.Get("nome"), row.Get("texto"), type, row.Enum<ResourceType>("recurso", errors),
+                    row.Float("valor", float.MinValue, errors), duration, row.Bundle("custo", errors), row.Int("peso", 0, errors)));
+            }
         }
 
         private static void ReadStructures(string path, Model m, List<string> errors)
@@ -381,6 +423,8 @@ namespace Drowned.Editor
             var freshRules = GameRules.Create((int)m.DaysToCollapse, m.InitialStock, m.Population, initial);
             freshRules.SetTime(m.SecondsPerDay, (int)m.TicksPerDay);
             freshRules.SetMonumentReserveDays(m.MonumentReserveDays);
+            freshRules.SetObjectives(m.Objectives);
+            freshRules.SetEvents(m.Events, m.EventFirstDay, m.EventMinDays, m.EventMaxDays);
             freshRules.SetStructureCatalog(m.Structures.ConvertAll(s => structures[s.Id]));
             freshRules.SetSpecialists(m.Specialists.ConvertAll(s => specialists[s.Id]));
             freshRules.SetTechnologies(m.Technologies.ConvertAll(t => technologies[t.Id]));

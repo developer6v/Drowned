@@ -69,6 +69,22 @@ namespace Drowned.Save
             public int monumentStagesCompleted;
         }
 
+        [Serializable]
+        public class ModifierSave
+        {
+            public string id;
+            public int daysLeft;
+        }
+
+        /// <summary>Estado dos eventos aleatórios (SCRUM-211). <c>nextDay</c> 0 = save antigo, sem esse estado.</summary>
+        [Serializable]
+        public class EventsSave
+        {
+            public int nextDay;
+            public string pendingOffer;
+            public List<ModifierSave> modifiers = new List<ModifierSave>();
+        }
+
         public int version = CurrentVersion;
         /// <summary>Data/hora da gravação em ISO 8601, para o menu "Continuar".</summary>
         public string savedAt;
@@ -82,5 +98,8 @@ namespace Drowned.Save
         public MonumentSave monument = new MonumentSave();
         public int collapseDays;
         public StatsSave stats = new StatsSave();
+        /// <summary>Quantos objetivos já foram cumpridos (SCRUM-211).</summary>
+        public int objectivesCompleted;
+        public EventsSave events = new EventsSave();
     }
 }

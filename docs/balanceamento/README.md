@@ -38,6 +38,9 @@ vão entre aspas duplas.
 | `ticksPerDay` | inteiro ≥ 1 | ticks de simulação por dia; produção/consumo por dia são divididos por isso |
 | `daysToCollapse` | inteiro ≥ 1 | dias consecutivos com energia **ou** oxigênio zerados até a derrota |
 | `monumentReserveDays` | decimal ≥ 0 | dias de consumo da cidade que a obra do Monumento deixa no estoque; ela só usa o que passa disso (0 = pode zerar) |
+| `eventFirstDay` | inteiro ≥ 1 | dia do primeiro evento aleatório |
+| `eventMinDays` | inteiro ≥ 1 | menor intervalo entre eventos, em dias |
+| `eventMaxDays` | inteiro ≥ `eventMinDays` | maior intervalo entre eventos, em dias |
 
 ### Inicial.csv (SCRUM-120)
 
@@ -184,3 +187,30 @@ Assets de ids que sumiram do CSV **não** são apagados automaticamente; apague 
 Os valores atuais são as propostas registradas no Jira (SCRUM-119, 120, 121, 143, 149, 150, 163)
 mais o `Inicial` enviado pelo grupo em 04/11/2026. Estão marcados como propostas: o ajuste real
 vem depois do playtest (SCRUM-190).
+
+## Objetivos.csv (SCRUM-211)
+
+Objetivos curtos, mostrados um por vez na ordem das linhas. Cumprir um paga a recompensa e mostra o próximo.
+
+| Coluna | O que é |
+|---|---|
+| `id` | identificador único |
+| `texto` | frase mostrada ao jogador |
+| `tipo` | o que é medido: `Population`, `StructureCount`, `NetPerDay`, `TechnologiesResearched`, `SpecialistsUnlocked`, `MonumentStage`, `CityLevel` |
+| `alvo` | para `StructureCount`, o id da estrutura (vazio = todas); para `NetPerDay`, `Energy`, `Oxygen` ou `Food`; vazio nos outros |
+| `valor` | quanto a medida precisa atingir |
+| `recomp_energia`, `recomp_oxigenio`, `recomp_alimento` | recompensa que entra no estoque |
+
+## Eventos.csv (SCRUM-211)
+
+Eventos sorteados a cada `eventMinDays` a `eventMaxDays` dias. Evento com custo é uma **oferta**: o jogador aceita (paga e recebe) ou recusa.
+
+| Coluna | O que é |
+|---|---|
+| `id`, `nome`, `texto` | identificador, título e descrição mostrados ao jogador |
+| `tipo` | `ResourceChange` (soma `valor` ao estoque, pode ser negativo), `ProductionModifier` (soma `valor` ao multiplicador de produção por `duracao_dias`; 0.3 = +30%), `Survivors` (`valor` habitantes, limitados pelas vagas) |
+| `recurso` | `Energy`, `Oxygen` ou `Food` (ignorado em `Survivors`, mas precisa ser válido) |
+| `valor` | tamanho do efeito |
+| `duracao_dias` | só para `ProductionModifier`, pelo menos 1 |
+| `custo_energia`, `custo_oxigenio`, `custo_alimento` | custo para aceitar; tudo zero = acontece sem perguntar |
+| `peso` | frequência no sorteio (0 = nunca sai) |

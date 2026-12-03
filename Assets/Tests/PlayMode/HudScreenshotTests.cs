@@ -177,6 +177,41 @@ namespace Drowned.Tests
             Capture("obra-trabalhadores.png");
         }
 
+        /// <summary>Painel do objetivo atual e uma oferta de evento na tela (SCRUM-211).</summary>
+        [UnityTest]
+        public IEnumerator Print_do_objetivo_e_do_evento()
+        {
+            var scene = SceneManager.CreateScene("ShotObjectiveEvent");
+            SceneManager.SetActiveScene(scene);
+            yield return null;
+            new GameObject("DemoBootstrap").AddComponent<DemoBootstrap>();
+            for (int i = 0; i < 10; i++) yield return null;
+            var tutorial = Object.FindAnyObjectByType<TutorialView>();
+            if (tutorial != null && tutorial.Sequence != null) tutorial.Sequence.Skip();
+            yield return null;
+
+            var game = GameManagerBehaviour.Instance.Game;
+            Assert.Greater(game.Objectives.All.Count, 0, "objetivos vêm da planilha");
+            Assert.Greater(game.Events.All.Count, 0, "eventos vêm da planilha");
+            Assert.IsNotNull(game.Objectives.Current);
+
+            GameEventConfig offer = null, notice = null;
+            foreach (var e in game.Events.All)
+            {
+                if (e.IsOffer && offer == null) offer = e;
+                if (!e.IsOffer && notice == null) notice = e;
+            }
+            Assert.IsNotNull(offer, "nenhum evento com custo na planilha");
+            Assert.IsNotNull(notice, "nenhum evento sem custo na planilha");
+
+            game.Events.Trigger(notice);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Capture("evento-aviso.png");
+            game.Events.Trigger(offer);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Capture("evento-oferta.png");
+        }
+
         /// <summary>Painel de especialistas aberto: os 4 em linhas separadas (SCRUM-201).</summary>
         [UnityTest]
         public IEnumerator Print_do_painel_de_especialistas()

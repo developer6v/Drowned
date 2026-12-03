@@ -3,3 +3,6 @@ secondsPerDay;Segundos reais por dia simulado (1x);60;s;Proposta SCRUM-119: um d
 ticksPerDay;Ticks de simulacao por dia;24;ticks;Um tick por "hora": recursos e populacao atualizam suave
 daysToCollapse;Dias consecutivos sem energia OU oxigenio ate a derrota;3;dias;Proposta SCRUM-121: tempo de reagir sem ser punitivo
 monumentReserveDays;Dias de consumo que a obra do Monumento deixa no estoque;1;dias;SCRUM-203: a obra so usa o excedente, para nao zerar o estoque e causar colapso
+eventFirstDay;Dia do primeiro evento aleatorio;3;dia;SCRUM-211: da tempo de aprender o basico antes
+eventMinDays;Menor intervalo entre eventos;3;dias;SCRUM-211: uma surpresa ou decisao a cada poucos dias
+eventMaxDays;Maior intervalo entre eventos;5;dias;SCRUM-211
