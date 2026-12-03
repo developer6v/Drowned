@@ -13,16 +13,6 @@ namespace Drowned.UI
     /// </summary>
     public sealed class IntroView : MonoBehaviour
     {
-        public const string SeenKey = "drowned.intro.seen";
-
-        public static bool IsSeen => PlayerPrefs.GetInt(SeenKey, 0) == 1;
-
-        public static void MarkSeen()
-        {
-            PlayerPrefs.SetInt(SeenKey, 1);
-            PlayerPrefs.Save();
-        }
-
         /// <summary>Quadros e legendas. A história vem do GDD: a cidade, o colapso, a ruína, os sobreviventes, o objetivo.</summary>
         public static IntroSlide[] DefaultSlides() => new[]
         {
@@ -171,7 +161,6 @@ namespace Drowned.UI
             if (_done) return;
             _done = true;
             Sequence?.Skip();
-            MarkSeen();
             var cb = _onDone;
             _onDone = null;
             Destroy(gameObject);
