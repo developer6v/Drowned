@@ -36,6 +36,12 @@ namespace Drowned.UI
             _toggle = UiKit.Button(col.transform, "", () => _game.Monument.ToggleActive(), UiTheme.FontSmall);
             UiKit.Size(_toggle, height: 36f);
 
+            HelpHint.CreateAtCorner(panel.transform,
+                "Restaurar o Monumento é o objetivo do jogo: são " + game.Monument.StageCount + " etapas.\n\n" +
+                "Ligue a obra para ela ir usando energia, oxigênio e alimento do estoque. Ela só usa o que passa da " +
+                "reserva da cidade, então produza mais do que consome.\n\n" +
+                "Cada etapa também pode pedir população, especialistas ou tecnologias: o que falta aparece em âmbar.");
+
             game.Monument.OnProgressChanged += _ => Refresh();
             game.Monument.OnStageCompleted += _ => Refresh();
             game.Monument.OnActiveChanged += _ => Refresh();

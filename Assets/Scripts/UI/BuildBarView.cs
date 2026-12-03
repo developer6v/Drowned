@@ -66,12 +66,20 @@ namespace Drowned.UI
                     any = true;
                     var d = data;
                     var btn = UiKit.Button(buttons.transform, "", () => _build.Toggle(d), UiTheme.FontSmall);
-                    UiKit.Size(btn, width: 190f, height: 68f);
+                    // 206: "Planta de oxigenio" e "Fazenda de algas" cabem em uma linha ao lado do ícone (com 190 quebravam)
+                    UiKit.Size(btn, width: 206f, height: 68f);
                     UiKit.AddButtonIcon(btn, GameIcons.Structure(d.Id), 44f);
                     _entries.Add(new Entry { Data = d, Button = btn, Text = UiKit.ButtonText(btn) });
                 }
                 if (!any) UiKit.Label(buttons.transform, "(nenhuma)", UiTheme.FontSmall, UiTheme.TextMuted, TextAnchor.MiddleCenter);
             }
+
+            HelpHint.Create(row.transform,
+                "Clique numa estrutura e depois no mapa para construir; pode colocar várias seguidas. " +
+                "Clique direito ou Esc cancela.\n\n" +
+                "Custo: E = energia, O = oxigênio, A = alimento. Em vermelho, falta recurso.\n\n" +
+                "Clique numa estrutura já construída para melhorar ou remover.\n\n" +
+                "Câmera: WASD ou setas movem, arrastar com o botão direito também, e a roda do mouse dá zoom.");
 
             var spacer = UiKit.Group(row.transform, "Spacer");
             UiKit.Size(spacer, flexibleWidth: 1f);

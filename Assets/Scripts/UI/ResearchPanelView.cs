@@ -38,6 +38,11 @@ namespace Drowned.UI
 
             var top = UiKit.Horizontal(col.transform, "Top", 8f, new RectOffset(0, 0, 0, 0));
             UiKit.Label(top.transform, "Pesquisa", UiTheme.FontLarge, UiTheme.Text, TextAnchor.MiddleLeft, FontStyle.Bold);
+            HelpHint.Create(top.transform,
+                "Laboratórios geram pontos de pesquisa por dia. Sem Laboratório, nada avança.\n\n" +
+                "Escolha uma tecnologia e os pontos vão para ela até completar. É uma por vez: ao trocar ou " +
+                "cancelar, os pontos já investidos ficam guardados para a próxima.\n\n" +
+                "\"Bloqueada\" precisa de outra tecnologia antes (veja \"Requer\").");
             var sp = UiKit.Group(top.transform, "Spacer");
             UiKit.Size(sp, flexibleWidth: 1f);
             UiKit.Size(UiKit.Button(top.transform, "Fechar", Close, UiTheme.FontSmall), width: 100f, height: 36f);

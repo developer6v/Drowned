@@ -7,6 +7,7 @@ Registro do que foi corrigido na sessão de 02/12/2026: o que o jogador via, o q
 | [SCRUM-201](https://drowned-cg.atlassian.net/browse/SCRUM-201) | Painéis de Pesquisa e Especialistas com linhas sobrepostas | #41 |
 | [SCRUM-202](https://drowned-cg.atlassian.net/browse/SCRUM-202) | Tutorial aparece em toda partida nova | #42 |
 | [SCRUM-203](https://drowned-cg.atlassian.net/browse/SCRUM-203) | 23 correções da busca de bugs | #43 |
+| [SCRUM-204](https://drowned-cg.atlassian.net/browse/SCRUM-204) | Ícones de ajuda "?" na HUD | #44 |
 
 ## Como foi conferido
 
@@ -105,6 +106,28 @@ Depois que o jogador solta o tempo, a pausa é dele e o fim do tutorial não mex
 **22. Mergulhador podia nascer dentro do Monumento e ficar preso.** O último recurso do sorteio era o centro do mapa, que fica dentro do Monumento. Agora é a célula andável mais próxima do centro. Arquivo: `InhabitantWalkers`.
 
 **23. Cosméticos.** As bolhas da montagem nascem antes de o sprite ser achatado, então saem do topo (`StructureAnimator`). No botão de construção selecionado, o custo usa a cor escura do texto sobre âmbar (`BuildBarView`).
+
+## SCRUM-204: ícones de ajuda "?"
+
+**Pedido de 02/12:** um ícone de dúvida em alguns pontos da tela, para quando o jogador não souber o que fazer.
+
+Passar o mouse sobre o "?" abre um balão com uma explicação curta; tirar o mouse fecha. O balão abre para baixo ou para cima conforme o espaço, não sai da tela e não bloqueia cliques.
+
+| Onde | O que explica |
+|---|---|
+| Barra de recursos | estoque e taxa por dia, colapso, fome, como subir a taxa |
+| Botões de velocidade | pausa, 1x/2x/3x e os atalhos de teclado |
+| Painel de População | habitantes e vagas, quando a população cresce, para que serve |
+| Painel do Monumento | objetivo do jogo, ligar a obra, reserva, requisitos das etapas |
+| Barra de construção | como construir e cancelar, letras do custo, melhorar/remover, câmera |
+| Painel de Pesquisa | de onde vêm os pontos, uma tecnologia por vez, "Bloqueada" |
+| Painel de Especialistas | como chegam e o que fazem |
+
+**Para pôr em outro lugar:** `HelpHint.Create(pai, "texto")` dentro de um layout, ou `HelpHint.CreateAtCorner(painel, "texto")` no canto superior direito de um painel. Os textos ficam no próprio view que cria o ícone; quando citam um número de regra (dias até o colapso, etapas do Monumento), leem das regras.
+
+**Conferido:** `HudScreenshotTests.Print_da_ajuda` conta os sete ícones, exige texto em todos e gera `ajuda-icones.png` e `ajuda-balao.png`. O abrir ao passar o mouse não foi testado jogando.
+
+No mesmo PR, os botões da barra de construção passaram de 190 para 206 px de largura: "Fazenda de algas" e "Planta de oxigenio" quebravam em duas linhas.
 
 ## O que ficou de fora
 

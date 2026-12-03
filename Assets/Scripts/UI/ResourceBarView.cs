@@ -55,6 +55,13 @@ namespace Drowned.UI
                 _entries[i] = new Entry { Type = type, Value = value, Rate = rate, Icon = icon };
             }
 
+            int collapseDays = game.Rules.DaysToCollapse;
+            HelpHint.Create(row.transform,
+                "O número grande é o estoque; ao lado, quanto entra ou sai por dia (verde sobe, âmbar desce).\n\n" +
+                $"Energia ou oxigênio zerado por {collapseDays} viradas de dia seguidas: a cidade colapsa e a partida acaba.\n" +
+                "Sem alimento, a população diminui.\n\n" +
+                "Para subir a taxa, construa mais Geradores, Plantas de oxigênio e Fazendas.");
+
             // Espaço flexível
             var spacer = UiKit.Group(row.transform, "Spacer");
             UiKit.Size(spacer, flexibleWidth: 1f);
@@ -81,6 +88,11 @@ namespace Drowned.UI
                 UiKit.Size(btn, width: 48f, height: 40f);
                 _speedButtons[i] = btn;
             }
+
+            HelpHint.Create(row.transform,
+                "Velocidade do tempo: pausa, 1x, 2x e 3x.\n" +
+                "Atalhos: Espaço pausa e retoma; teclas 1, 2 e 3 escolhem a velocidade.\n\n" +
+                "Dá para construir com o jogo pausado.");
 
             game.Resources.OnStockChanged += _ => RefreshValues();
             game.Resources.OnRatesChanged += RefreshValues;
