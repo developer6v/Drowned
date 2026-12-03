@@ -26,12 +26,10 @@ namespace Drowned.Tests
 
         private static string OutDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs", "Screenshots"));
 
-        private int _introSeen;
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            _introSeen = PlayerPrefs.GetInt(IntroView.SeenKey, 0);
             yield return null;
         }
 
@@ -45,7 +43,6 @@ namespace Drowned.Tests
                 _rt.Release();
                 _rt = null;
             }
-            PlayerPrefs.SetInt(IntroView.SeenKey, _introSeen);
             PlayerPrefs.Save();
             yield return null;
         }

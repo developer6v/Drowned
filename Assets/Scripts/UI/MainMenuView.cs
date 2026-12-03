@@ -37,9 +37,8 @@ namespace Drowned.UI
             UiKit.Size(UiKit.Button(col.transform, "Jogar", () =>
             {
                 SaveSystem.PendingLoad = null;
-                // Primeira partida: conta a história antes (SCRUM-198)
-                if (IntroView.IsSeen) SceneFlow.LoadGame();
-                else IntroView.Play(SceneFlow.LoadGame);
+                // Toda partida nova conta a história antes (SCRUM-198; em toda partida desde a SCRUM-205). Dá para pular.
+                IntroView.Play(SceneFlow.LoadGame);
             }), height: 52f);
             var cont = UiKit.Button(col.transform, "Continuar", () =>
             {
