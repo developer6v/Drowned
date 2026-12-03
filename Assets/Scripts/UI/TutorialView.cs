@@ -36,6 +36,9 @@ namespace Drowned.UI
 
         public TutorialSequence Sequence { get; private set; }
 
+        /// <summary>O objeto do tutorial no canvas, para a HUD pôr painéis criados depois por baixo dele.</summary>
+        public Transform Root => _root;
+
         private GameManager _game;
         private BuildModeController _build;
         private Func<TutorialTarget, RectTransform[]> _targets;
@@ -411,7 +414,11 @@ namespace Drowned.UI
             string collapse = days > 0
                 ? $"{days} dias seguidos sem energia ou oxigênio e a cidade colapsa. A borda vermelha avisa."
                 : "Alguns dias seguidos sem energia ou oxigênio e a cidade colapsa. A borda vermelha avisa.";
-            return new[]
+            // Passos de sistemas que esta partida não tem não aparecem (regras de teste sem objetivos, eventos ou terras)
+            bool objectives = game == null || game.Objectives.All.Count > 0;
+            bool events = game == null || game.Events.All.Count > 0;
+            bool land = game == null || game.Land.HasStages;
+            var steps = new System.Collections.Generic.List<TutorialStep>
             {
                 new TutorialStep("Estes são seus recursos", TutorialTrigger.Acknowledge, TutorialTarget.ResourceBar,
                     "Energia, oxigênio e comida: quanto tem e quanto entra ou sai por dia."),
@@ -424,9 +431,26 @@ namespace Drowned.UI
                 new TutorialStep("Solte o tempo", TutorialTrigger.SpeedChanged, TutorialTarget.SpeedButtons,
                     "O jogo está pausado. Clique em 1 (2 e 3 aceleram). Espaço pausa."),
                 new TutorialStep("Não deixe zerar!", TutorialTrigger.Acknowledge, TutorialTarget.ResourceBar, collapse),
-                new TutorialStep("Objetivo: restaurar o Monumento", TutorialTrigger.Acknowledge, TutorialTarget.MonumentPanel,
-                    "Cresça a cidade, junte recursos e ligue a obra. Boa sorte!"),
             };
+            // Sistemas além do básico (SCRUM-213): informativos, avançam em "Próximo"
+            if (objectives)
+                steps.Add(new TutorialStep("Siga os objetivos", TutorialTrigger.Acknowledge, TutorialTarget.ObjectivePanel,
+                    "Dizem o que fazer a seguir e pagam uma recompensa em recursos."));
+            steps.Add(new TutorialStep("Pesquise tecnologias", TutorialTrigger.Acknowledge, TutorialTarget.ResearchButton,
+                "Construa um Laboratório para gerar pontos. Cada laboratório toca uma pesquisa ao mesmo tempo."));
+            steps.Add(new TutorialStep("Especialistas trazem bônus", TutorialTrigger.Acknowledge, TutorialTarget.SpecialistsButton,
+                "Chegam sozinhos quando a população cresce, e o bônus fica para sempre."));
+            if (land)
+                steps.Add(new TutorialStep("Expanda a cúpula", TutorialTrigger.Acknowledge, TutorialTarget.ExpandButton,
+                    "Só dá para construir dentro dela. Compre mais terreno quando o espaço acabar."));
+            if (events)
+                steps.Add(new TutorialStep("Fique de olho nos eventos", TutorialTrigger.Acknowledge, TutorialTarget.DayClock,
+                    "De tempos em tempos algo acontece: um cardume, um vazamento, uma oferta. Leia e decida."));
+            steps.Add(new TutorialStep("Na dúvida, procure o ?", TutorialTrigger.Acknowledge, TutorialTarget.HelpIcon,
+                "Passe o mouse em qualquer ? para ver uma explicação."));
+            steps.Add(new TutorialStep("Objetivo: restaurar o Monumento", TutorialTrigger.Acknowledge, TutorialTarget.MonumentPanel,
+                "Cresça a cidade, junte recursos e ligue a obra: os mergulhadores vão trabalhar nela. Boa sorte!"));
+            return steps.ToArray();
         }
     }
 }

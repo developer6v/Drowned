@@ -30,6 +30,11 @@ namespace Drowned.UI
         public RectTransform[] ResourceGroups { get; private set; } = new RectTransform[0];
         /// <summary>Os botões de velocidade (alvo da seta do tutorial).</summary>
         public RectTransform SpeedGroup { get; private set; }
+        /// <summary>Alvos dos passos novos do tutorial (SCRUM-213).</summary>
+        public RectTransform ResearchButton { get; private set; }
+        public RectTransform SpecialistsButton { get; private set; }
+        public RectTransform DayGroup { get; private set; }
+        public RectTransform HelpIcon { get; private set; }
 
         public void Build(Transform canvas, GameManager game, Sprite[] icons, System.Action onOpenResearch, System.Action onOpenSpecialists)
         {
@@ -56,23 +61,28 @@ namespace Drowned.UI
             }
 
             int collapseDays = game.Rules.DaysToCollapse;
-            HelpHint.Create(row.transform,
+            HelpIcon = (RectTransform)HelpHint.Create(row.transform,
                 "O número grande é o estoque; ao lado, quanto entra ou sai por dia (verde sobe, âmbar desce).\n\n" +
                 $"Energia ou oxigênio zerado por {collapseDays} viradas de dia seguidas: a cidade colapsa e a partida acaba.\n" +
                 "Sem alimento, a população diminui.\n\n" +
-                "Para subir a taxa, construa mais Geradores, Plantas de oxigênio e Fazendas.");
+                "Para subir a taxa, construa mais Geradores, Plantas de oxigênio e Fazendas.").transform;
 
             // Espaço flexível
             var spacer = UiKit.Group(row.transform, "Spacer");
             UiKit.Size(spacer, flexibleWidth: 1f);
 
             // Painéis
-            UiKit.Size(UiKit.Button(row.transform, "Pesquisa", () => onOpenResearch?.Invoke(), UiTheme.FontSmall), width: 120f, height: 40f);
-            UiKit.Size(UiKit.Button(row.transform, "Especialistas", () => onOpenSpecialists?.Invoke(), UiTheme.FontSmall), width: 150f, height: 40f);
+            var research = UiKit.Button(row.transform, "Pesquisa", () => onOpenResearch?.Invoke(), UiTheme.FontSmall);
+            UiKit.Size(research, width: 120f, height: 40f);
+            ResearchButton = (RectTransform)research.transform;
+            var specialists = UiKit.Button(row.transform, "Especialistas", () => onOpenSpecialists?.Invoke(), UiTheme.FontSmall);
+            UiKit.Size(specialists, width: 150f, height: 40f);
+            SpecialistsButton = (RectTransform)specialists.transform;
 
             // Dia e relógio
             var dayCol = UiKit.Vertical(row.transform, "Day", 2f, new RectOffset(0, 0, 0, 0));
             UiKit.Size(dayCol, width: 150f);
+            DayGroup = dayCol.GetComponent<RectTransform>();
             _day = UiKit.Label(dayCol.transform, "Dia 1", UiTheme.FontNormal, UiTheme.Text, TextAnchor.MiddleCenter, FontStyle.Bold);
             _dayFill = UiKit.ProgressBar(dayCol.transform, 8f);
 

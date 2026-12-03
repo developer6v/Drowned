@@ -68,6 +68,7 @@ namespace Drowned.UI
             ResearchPanel.Build(root, _game);
             SpecialistPanel.Build(root, _game);
             Add<CrisisAlertView>("CrisisAlert").Build(root, _game);
+            ObjectiveView objective = null; // criado mais abaixo; os alvos do tutorial só são lidos quando o passo aparece
             Tutorial = Add<TutorialView>("Tutorial");
             // Onde fica cada alvo da seta do tutorial (SCRUM-197)
             Tutorial.Build(root, _game, build, target => target switch
@@ -76,12 +77,27 @@ namespace Drowned.UI
                 TutorialTarget.SpeedButtons => new[] { resourceBar.SpeedGroup },
                 TutorialTarget.HousingButton => new[] { buildBar.ButtonFor(Drowned.Resources.StructureCategory.Housing) },
                 TutorialTarget.MonumentPanel => new[] { monumentPanel.Panel },
+                TutorialTarget.ObjectivePanel => new[] { objective != null ? objective.Panel : null },
+                TutorialTarget.ResearchButton => new[] { resourceBar.ResearchButton },
+                TutorialTarget.SpecialistsButton => new[] { resourceBar.SpecialistsButton },
+                TutorialTarget.ExpandButton => new[] { buildBar.LandButton },
+                TutorialTarget.DayClock => new[] { resourceBar.DayGroup },
+                TutorialTarget.HelpIcon => new[] { resourceBar.HelpIcon },
                 _ => null,
             });
             Toast = Add<ToastView>("Toasts");
             Toast.Build(root);
-            Add<ObjectiveView>("Objective").Build(root, _game, Toast);
-            Add<EventView>("Event").Build(root, _game, Toast);
+            objective = Add<ObjectiveView>("Objective");
+            objective.Build(root, _game, Toast);
+            var eventView = Add<EventView>("Event");
+            eventView.Build(root, _game, Toast);
+            // Os dois nasceram depois do tutorial; descem para baixo dele, para o escurecimento cobri-los como o resto da HUD
+            if (Tutorial.Root != null)
+            {
+                int at = Tutorial.Root.GetSiblingIndex();
+                objective.Panel.SetSiblingIndex(at);
+                eventView.Panel.SetSiblingIndex(at + 1);
+            }
             PauseMenu = Add<PauseMenuView>("PauseMenu");
             PauseMenu.Build(root, _game, Toast);
             // Esc fecha primeiro o painel aberto; só sem painel é que abre o menu de pausa

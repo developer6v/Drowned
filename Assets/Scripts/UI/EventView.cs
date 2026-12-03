@@ -25,6 +25,9 @@ namespace Drowned.UI
         private Button _dismiss;
         private float _hideAt = -1f;
 
+        /// <summary>O painel no canvas (para a HUD acertar a ordem de desenho).</summary>
+        public Transform Panel => _root != null ? _root.transform : null;
+
         public void Build(Transform canvas, GameManager game, ToastView toast)
         {
             _game = game;

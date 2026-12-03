@@ -63,6 +63,7 @@ Tudo em `tools/blender`, rodando sem interface: `blender -b --python tools/blend
 
 ## Decisões já tomadas (atualizar quando mudar)
 
+- 2026-12-02: para reduzir a espera (brainstorming com o Otávio): uma vaga de pesquisa por Laboratório (SCRUM-209); população cresce 2 por dia e a obra entrega mais por dia (SCRUM-210); objetivos em `Objetivos.csv` e eventos em `Eventos.csv` (SCRUM-211); a cidade começa numa cúpula 12x12 e compra terras em `Terras.csv` (SCRUM-212). O tutorial precisa cobrir todo sistema novo (pedido do Otávio, SCRUM-213).
 - 2026-12-02: a obra do Monumento só usa o estoque acima de uma **reserva** de `monumentReserveDays` dias de consumo (Tempo.csv, valor 1); a contagem de colapso continua por viradas de dia (SCRUM-203). Detalhes em `docs/correcoes-2026-12-02.md`.
 - 2026-12-02: a **introdução** também toca em toda partida nova (SCRUM-205). Música de teste gerada por `tools/audio/make_music.py` (SCRUM-206).
 - 2026-12-02: o tutorial aparece em **toda partida nova** (não só na primeira); pode ser pulado e não aparece em save carregado (SCRUM-202).

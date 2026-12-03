@@ -28,6 +28,9 @@ namespace Drowned.UI
         private Button _monumentButton;
         private Button _landButton;
 
+        /// <summary>O botão "Expandir cúpula" (alvo do tutorial, SCRUM-213). Null se as regras não têm etapas de terra.</summary>
+        public RectTransform LandButton => _landButton != null ? (RectTransform)_landButton.transform : null;
+
         /// <summary>Tentou ampliar a cúpula sem saldo: quanto falta. Para o aviso na tela.</summary>
         public event System.Action<ResourceBundle> OnExpandFailed;
 
