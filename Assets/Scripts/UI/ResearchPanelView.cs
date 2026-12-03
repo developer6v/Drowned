@@ -40,8 +40,9 @@ namespace Drowned.UI
             UiKit.Label(top.transform, "Pesquisa", UiTheme.FontLarge, UiTheme.Text, TextAnchor.MiddleLeft, FontStyle.Bold);
             HelpHint.Create(top.transform,
                 "Laboratórios geram pontos de pesquisa por dia. Sem Laboratório, nada avança.\n\n" +
-                "Escolha uma tecnologia e os pontos vão para ela até completar. Só uma avança por vez: ao trocar " +
-                "ou pausar, cada uma guarda o próprio progresso e continua de onde parou.\n\n" +
+                "Cada Laboratório abre uma vaga: com dois, duas pesquisas andam ao mesmo tempo e dividem os pontos. " +
+                "Com as vagas cheias, escolher outra pausa a mais antiga.\n\n" +
+                "Ao trocar ou pausar, cada tecnologia guarda o próprio progresso e continua de onde parou.\n\n" +
                 "A pesquisa só avança com o tempo andando.\n\n" +
                 "\"Bloqueada\" precisa de outra tecnologia antes (veja \"Requer\").");
             var sp = UiKit.Group(top.transform, "Spacer");
@@ -114,7 +115,7 @@ namespace Drowned.UI
         private void OnRowClick(TechnologyData tech)
         {
             var r = _game.Research;
-            if (r.Current == tech) r.Cancel();
+            if (r.IsActive(tech)) r.Pause(tech);
             else r.StartResearch(tech);
             Refresh();
         }
@@ -130,7 +131,7 @@ namespace Drowned.UI
                 ? $"Sem Laboratório: construa um (barra de baixo, em Pesquisa) para gerar pontos.   Guardados: {r.StoredPoints:0}"
                 : waitingClock
                     ? "O tempo está pausado: a pesquisa só avança com o tempo andando (1x, 2x ou 3x)."
-                    : $"{r.EffectivePointsPerDay:0.#} pontos/dia  (x{r.SpeedMultiplier:0.##})   Guardados: {r.StoredPoints:0}";
+                    : $"{r.EffectivePointsPerDay:0.#} pontos/dia  (x{r.SpeedMultiplier:0.##})   Pesquisas: {r.Active.Count} de {r.Slots} (uma por Laboratório)   Guardados: {r.StoredPoints:0}";
             _header.color = noSource || waitingClock ? UiTheme.Amber : UiTheme.TextMuted;
         }
 
@@ -148,14 +149,15 @@ namespace Drowned.UI
             {
                 var t = row.Tech;
                 bool done = r.IsResearched(t);
-                bool current = r.Current == t;
+                bool current = r.IsActive(t);
                 bool can = r.CanResearch(t);
                 float invested = r.PointsIn(t);
                 // Sem laboratório e sem pontos guardados não há o que investir: não deixa iniciar o que não vai andar
                 bool noPoints = r.PointsPerDay <= 0f && r.StoredPoints <= 0f;
                 string effects = string.Join("; ", t.Effects.Select(e => e.Describe(StructureName)));
                 string prereq = t.Prerequisites.Count == 0 ? "" : "  Requer: " + string.Join(", ", t.Prerequisites.Where(p => p != null).Select(p => p.DisplayName));
-                string eta = current && r.DaysToFinishCurrent >= 0f ? $", faltam {r.DaysToFinishCurrent:0.#} dia(s)" : "";
+                float days = r.DaysToFinish(t);
+                string eta = current && days >= 0f ? $", faltam {days:0.#} dia(s)" : "";
                 row.Title.text = done || invested <= 0f && !current
                     ? $"{t.DisplayName}  ({t.Cost:0} pts)"
                     : $"{t.DisplayName}  ({invested:0} / {t.Cost:0} pts{eta})";

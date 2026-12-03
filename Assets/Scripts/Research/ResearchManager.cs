@@ -16,7 +16,8 @@ namespace Drowned.Research
     /// sem tecnologia escolhida, ficam guardados em <see cref="StoredPoints"/>.
     ///
     /// Cada tecnologia guarda os pontos já investidos nela (SCRUM-207): trocar de pesquisa ou pausar não perde
-    /// nem move o progresso, e voltar continua de onde parou. Só uma avança por vez.
+    /// nem move o progresso, e voltar continua de onde parou. Cada Laboratório abre uma vaga (SCRUM-209): as
+    /// pesquisas em andamento dividem os pontos igualmente.
     /// </summary>
     public sealed class ResearchManager : IUnlockRules
     {
@@ -30,7 +31,19 @@ namespace Drowned.Research
 
         public IReadOnlyList<TechnologyData> All { get; }
         public IReadOnlyList<TechnologyData> Researched => _researched;
-        public TechnologyData Current { get; private set; }
+        /// <summary>A pesquisa em andamento há mais tempo (a única, quando há uma vaga só). Null se nenhuma.</summary>
+        public TechnologyData Current => _active.Count > 0 ? _active[0] : null;
+
+        /// <summary>Pesquisas em andamento, da mais antiga para a mais recente (SCRUM-209).</summary>
+        public IReadOnlyList<TechnologyData> Active => _active;
+
+        /// <summary>
+        /// Quantas pesquisas podem andar ao mesmo tempo: uma por Laboratório (fonte de pontos), no mínimo 1 para os
+        /// pontos guardados poderem ser usados sem laboratório.
+        /// </summary>
+        public int Slots => Math.Max(1, _sources.Count);
+
+        public bool IsActive(TechnologyData tech) => tech != null && _active.Contains(tech);
 
         /// <summary>Pontos já investidos na tecnologia atual.</summary>
         public float CurrentPoints => PointsIn(Current);
@@ -48,8 +61,17 @@ namespace Drowned.Research
         }
 
         /// <summary>Dias que faltam para concluir a tecnologia atual no ritmo de agora. Negativo se não há como estimar.</summary>
-        public float DaysToFinishCurrent =>
-            Current == null || EffectivePointsPerDay <= 0f ? -1f : Math.Max(0f, Current.Cost - CurrentPoints) / EffectivePointsPerDay;
+        public float DaysToFinishCurrent => DaysToFinish(Current);
+
+        /// <summary>
+        /// Dias que faltam para uma pesquisa em andamento, no ritmo de agora e com a divisão de agora.
+        /// Negativo se ela não está em andamento ou não há pontos entrando.
+        /// </summary>
+        public float DaysToFinish(TechnologyData tech)
+        {
+            if (!IsActive(tech) || EffectivePointsPerDay <= 0f) return -1f;
+            return Math.Max(0f, tech.Cost - PointsIn(tech)) / (EffectivePointsPerDay / _active.Count);
+        }
 
         /// <summary>Pontos investidos por tecnologia não concluída. Para o save.</summary>
         public IReadOnlyDictionary<string, float> InvestedPoints => _invested;
@@ -76,6 +98,7 @@ namespace Drowned.Research
         private readonly List<TechnologyData> _researched = new List<TechnologyData>();
         private readonly HashSet<string> _researchedIds = new HashSet<string>();
         private readonly Dictionary<string, float> _invested = new Dictionary<string, float>();
+        private readonly List<TechnologyData> _active = new List<TechnologyData>();
         private readonly HashSet<string> _unlockedStructures = new HashSet<string>();
         private readonly Dictionary<string, int> _unlockedLevels = new Dictionary<string, int>();
         private readonly Dictionary<string, float> _sources = new Dictionary<string, float>();
@@ -134,6 +157,7 @@ namespace Drowned.Research
             float sum = 0f;
             foreach (var v in _sources.Values) sum += v;
             PointsPerDay = sum;
+            TrimToSlots();
             OnRatesChanged?.Invoke();
         }
 
@@ -142,10 +166,10 @@ namespace Drowned.Research
         public bool IsResearched(string id) => _researchedIds.Contains(id);
         public bool IsResearched(TechnologyData tech) => tech != null && _researchedIds.Contains(tech.Id);
 
-        /// <summary>Verdadeiro se pode ser escolhida agora: não pesquisada, não é a atual e pré-requisitos prontos.</summary>
+        /// <summary>Verdadeiro se pode ser escolhida agora: não pesquisada, não está em andamento e pré-requisitos prontos.</summary>
         public bool CanResearch(TechnologyData tech)
         {
-            if (tech == null || IsResearched(tech) || tech == Current) return false;
+            if (tech == null || IsResearched(tech) || IsActive(tech)) return false;
             foreach (var p in tech.Prerequisites)
                 if (p != null && !IsResearched(p)) return false;
             return true;
@@ -155,33 +179,33 @@ namespace Drowned.Research
         public IEnumerable<TechnologyData> Available => All.Where(CanResearch);
 
         /// <summary>
-        /// Escolhe a tecnologia em progresso; continua de onde ela parou, se já tinha pontos. A que estava em
-        /// andamento fica pausada com o progresso dela. Pontos guardados entram na hora. Falso se não pode.
+        /// Põe a tecnologia em andamento; continua de onde ela parou, se já tinha pontos. Com as vagas cheias, a que
+        /// está em andamento há mais tempo é pausada com o progresso dela (com uma vaga só, é uma troca).
+        /// Pontos guardados entram na hora. Falso se não pode.
         /// </summary>
         public bool StartResearch(TechnologyData tech)
         {
             if (!CanResearch(tech)) return false;
 
-            Current = tech;
+            while (_active.Count >= Slots) _active.RemoveAt(0);
+            _active.Add(tech);
             OnCurrentChanged?.Invoke(Current);
-            if (StoredPoints > 0f)
-            {
-                float stored = StoredPoints;
-                StoredPoints = 0f;
-                AddPoints(stored);
-            }
-            else OnProgressChanged?.Invoke(Progress);
+            Distribute(0f);
+            OnProgressChanged?.Invoke(Progress);
             return true;
         }
 
-        /// <summary>Pausa a tecnologia atual; os pontos investidos ficam nela para quando for retomada.</summary>
-        public void Cancel()
+        /// <summary>Pausa uma tecnologia em andamento; os pontos investidos ficam nela para quando for retomada.</summary>
+        public bool Pause(TechnologyData tech)
         {
-            if (Current == null) return;
-            Current = null;
-            OnCurrentChanged?.Invoke(null);
-            OnProgressChanged?.Invoke(0f);
+            if (tech == null || !_active.Remove(tech)) return false;
+            OnCurrentChanged?.Invoke(Current);
+            OnProgressChanged?.Invoke(Progress);
+            return true;
         }
+
+        /// <summary>Pausa a tecnologia em andamento há mais tempo (a única, quando há uma vaga só).</summary>
+        public void Cancel() => Pause(Current);
 
         /// <summary>Aplica um tick. Ligar em <c>GameClock.OnTick</c>.</summary>
         public void Tick() => AddPoints(EffectivePointsPerDay / TicksPerDay);
@@ -189,29 +213,62 @@ namespace Drowned.Research
         private void AddPoints(float points)
         {
             if (points <= 0f) return;
-            if (Current == null)
+            Distribute(points);
+        }
+
+        /// <summary>
+        /// Divide os pontos novos e os guardados igualmente entre as pesquisas em andamento. O que sobra de uma que
+        /// concluiu volta para a divisão; sem nenhuma em andamento, fica guardado.
+        /// </summary>
+        private void Distribute(float points)
+        {
+            if (_active.Count == 0)
             {
+                if (points <= 0f) return;
                 StoredPoints += points;
                 OnStoredPointsChanged?.Invoke();
                 return;
             }
 
-            float invested = CurrentPoints + points;
-            if (invested < Current.Cost)
-            {
-                _invested[Current.Id] = invested;
-                OnProgressChanged?.Invoke(Progress);
-                return;
-            }
+            float pool = points + StoredPoints;
+            bool hadStored = StoredPoints > 0f;
+            StoredPoints = 0f;
+            if (pool <= 0f) return;
 
-            float excess = invested - Current.Cost;
-            var done = Current;
-            Current = null;
-            _invested.Remove(done.Id);
-            StoredPoints += excess;
-            Complete(done, raiseEvents: true);
-            OnCurrentChanged?.Invoke(null);
-            OnProgressChanged?.Invoke(0f);
+            var completed = new List<TechnologyData>();
+            while (pool > 0f && _active.Count > 0)
+            {
+                float share = pool / _active.Count;
+                pool = 0f;
+                foreach (var tech in _active.ToArray())
+                {
+                    float invested = PointsIn(tech) + share;
+                    if (invested < tech.Cost)
+                    {
+                        _invested[tech.Id] = invested;
+                        continue;
+                    }
+                    pool += invested - tech.Cost;
+                    _invested.Remove(tech.Id);
+                    _active.Remove(tech);
+                    completed.Add(tech);
+                }
+            }
+            StoredPoints = pool;
+            if (hadStored || pool > 0f) OnStoredPointsChanged?.Invoke();
+
+            foreach (var tech in completed) Complete(tech, raiseEvents: true);
+            if (completed.Count > 0) OnCurrentChanged?.Invoke(Current);
+            OnProgressChanged?.Invoke(Progress);
+        }
+
+        /// <summary>Fecha vagas quando um Laboratório some: as pesquisas mais recentes são pausadas, com o progresso guardado.</summary>
+        private void TrimToSlots()
+        {
+            if (_active.Count <= Slots) return;
+            while (_active.Count > Slots) _active.RemoveAt(_active.Count - 1);
+            OnCurrentChanged?.Invoke(Current);
+            OnProgressChanged?.Invoke(Progress);
         }
 
         private void Complete(TechnologyData tech, bool raiseEvents)
@@ -262,10 +319,31 @@ namespace Drowned.Research
 
         // ------------------------------------------------------------------ save
 
+        /// <summary>
+        /// Recoloca as pesquisas em andamento, em ordem, até o limite de vagas. O save chama depois de recolocar as
+        /// estruturas: as vagas vêm dos Laboratórios, que ainda não existem quando <see cref="Restore"/> roda.
+        /// </summary>
+        public void RestoreActive(IEnumerable<string> activeIds)
+        {
+            if (activeIds == null) return;
+            var wanted = new List<TechnologyData>();
+            foreach (var id in activeIds)
+            {
+                var tech = All.FirstOrDefault(t => t.Id == id && !IsResearched(t));
+                if (tech != null && !wanted.Contains(tech) && wanted.Count < Slots) wanted.Add(tech);
+            }
+            if (wanted.Count == 0) return;
+            _active.Clear();
+            _active.AddRange(wanted);
+            OnCurrentChanged?.Invoke(Current);
+            OnProgressChanged?.Invoke(Progress);
+        }
+
         /// <summary>Restaura de um save, aplicando efeitos sem disparar eventos de conclusão.</summary>
         /// <param name="invested">Pontos por tecnologia não concluída. Null em saves antigos, que só guardavam a atual.</param>
+        /// <param name="activeIds">Pesquisas em andamento, em ordem. Null em saves antigos: vale só <paramref name="currentId"/>.</param>
         public void Restore(IEnumerable<string> researchedIds, string currentId, float currentPoints, float storedPoints,
-            IEnumerable<KeyValuePair<string, float>> invested = null)
+            IEnumerable<KeyValuePair<string, float>> invested = null, IEnumerable<string> activeIds = null)
         {
             if (researchedIds == null) throw new ArgumentNullException(nameof(researchedIds));
             _invested.Clear();
@@ -277,8 +355,15 @@ namespace Drowned.Research
             if (invested != null)
                 foreach (var pair in invested)
                     if (pair.Value > 0f && All.Any(t => t.Id == pair.Key) && !IsResearched(pair.Key)) _invested[pair.Key] = pair.Value;
-            Current = string.IsNullOrEmpty(currentId) ? null : All.FirstOrDefault(t => t.Id == currentId && !IsResearched(t));
-            if (Current != null && currentPoints > 0f) _invested[Current.Id] = currentPoints;
+            _active.Clear();
+            var ids = activeIds != null ? activeIds.ToList() : new List<string>();
+            if (ids.Count == 0 && !string.IsNullOrEmpty(currentId)) ids.Add(currentId);
+            foreach (var id in ids)
+            {
+                var tech = All.FirstOrDefault(t => t.Id == id && !IsResearched(t));
+                if (tech != null && !_active.Contains(tech) && _active.Count < Slots) _active.Add(tech);
+            }
+            if (Current != null && Current.Id == currentId && currentPoints > 0f) _invested[Current.Id] = currentPoints;
             StoredPoints = Math.Max(0f, storedPoints);
             OnCurrentChanged?.Invoke(Current);
             OnProgressChanged?.Invoke(Progress);
